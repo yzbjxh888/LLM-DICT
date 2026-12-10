@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # 打包为可跨机安装的 .deb（离线安装到 /opt/clipllm02，依赖目标机系统 python3）。
-# 依赖：dpkg-deb、uv、可访问 PyPI（构建时下载 PySide6-Essentials / Pygments）。
+# 依赖：dpkg-deb；依赖包从本仓库 .venv 复制（离线构建，不访问 PyPI）。
 #
-# 关键约束（两代根因）：
+# 关键约束（三代根因）：
 #   1) 绝不能用 `pip install -e`。editable 会把**构建时的临时路径**
 #      （/tmp/clipllm02-deb/.../opt/clipllm02）写进 site-packages，
 #      装到 /opt/clipllm02 后路径不存在，import clipllm02 必然失败。
 #      运行期用 PYTHONPATH 指到 /opt/clipllm02/src，包目录不进 site-packages。
-#   2) 绝不能用 venv。uv venv 的 bin/python 是指向**构建机**绝对路径的符号链接
-#      （如 /home/zhang/.hermes/tools/python-3.14.9.../bin/python3.14），
-#      换台机器即失效。改为把依赖装进普通目录 /opt/clipllm02/deps，
-#      启动器用目标机 /usr/bin/python3。
-#      PySide6 / shiboken6 均为 cp310-abi3 wheel，一份依赖可跑 Python 3.10+。
+#   2) 绝不能把 venv 整个搬进包。uv venv 的 bin/python 是指向**构建机**绝对路径
+#      的符号链接，换台机器即失效。只复制 .venv/site-packages 里的纯依赖目录
+#      到普通目录 /opt/clipllm02/deps，启动器用目标机 /usr/bin/python3。
+#   3) PySide6 必须钉死 6.8.3（= 本仓库 .venv 已长期验证可用的那套）。
+#      放开成 >=6.8 会解析到 6.12.1，其 GBM/SCANOUT 渲染路径在这台机器上
+#      SIGABRT，桌面图标一双击就闪退。Essentials 单独不含 WebEngine，
+#      必须是 Essentials + Addons（Addons 才带 QtWebEngine*）。
+#      wheel 标签 cp39-abi3-manylinux_2_28，目标机需 Python >= 3.10。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -44,8 +47,33 @@ fi
 find "$INSTALL/src" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
 find "$INSTALL/src" -type f -name '*.pyc' -delete 2>/dev/null || true
 
-# 依赖装进普通目录，绝不建 venv（venv 会留下指向构建机的 python 符号链接）。
-# PySide6/shiboken6 的 wheel 是 cp310-abi3，一份依赖可供目标机任意 Python 3.10+ 使用。
+# 依赖从本仓库 .venv 复制（已验证 6.8.3 + WebEngine），绝不联网、绝不建 venv。
+# 只复制纯依赖目录，不复制 venv 的 bin/python（那个符号链接绑构建机路径）。
+VENV_SITE=""
+for d in .venv/lib/python*/site-packages; do
+    if [ -d "$d/PySide6" ] && [ -d "$d/PySide6_Addons-6.8.3.dist-info" ] \
+       && [ -d "$d/PySide6_Essentials-6.8.3.dist-info" ]; then
+        VENV_SITE="$d"
+        break
+    fi
+done
+if [ -z "$VENV_SITE" ]; then
+    echo "打包中止：未找到含 PySide6 6.8.3（Essentials+Addons）的 .venv/site-packages" >&2
+    exit 1
+fi
+mkdir -p "$INSTALL/deps"
+cp -a "$VENV_SITE/PySide6" "$VENV_SITE/shiboken6" "$VENV_SITE/pygments" \
+      "$VENV_SITE/PySide6_Essentials-6.8.3.dist-info" \
+      "$VENV_SITE/PySide6_Addons-6.8.3.dist-info" \
+      "$VENV_SITE/shiboken6-6.8.3.dist-info" \
+      "$VENV_SITE/pygments-2.21.0.dist-info" \
+      "$INSTALL/deps/"
+# 版本闸门：绝不让 6.9+ 混进来（它的 GBM/SCANOUT 路径在本机 SIGABRT）
+if grep -rqiE '^Version: 6\.(9|1[0-9])' "$INSTALL/deps"/*.dist-info/METADATA 2>/dev/null; then
+    echo "打包中止：依赖目录混入 PySide6 >= 6.9（本机渲染不兼容）" >&2
+    exit 1
+fi
+# 构建期自检：必须能 import 真实启动路径用到的全部 WebEngine 模块
 PYTHON_BIN=""
 for candidate in python3.14 python3.13 python3.12 python3.11 python3.10 python3; do
     if command -v "$candidate" >/dev/null 2>&1 && \
@@ -58,15 +86,14 @@ if [ -z "$PYTHON_BIN" ]; then
     echo "打包中止：未找到 python3.10+ 解释器" >&2
     exit 1
 fi
-if ! command -v uv >/dev/null 2>&1; then
-    echo "打包中止：需要 uv（uv pip install --target 生成与解释器无关的依赖目录）" >&2
+if ! PYTHONPATH="$INSTALL/deps" "$PYTHON_BIN" \
+        -c 'import PySide6; assert PySide6.__version__ == "6.8.3"; import PySide6.QtWebEngineCore, PySide6.QtWebEngineWidgets, PySide6.QtWebChannel' >/dev/null 2>&1; then
+    echo "打包中止：依赖不是 PySide6 6.8.3 或缺 QtWebEngine 模块" >&2
     exit 1
 fi
-uv pip install --python "$PYTHON_BIN" --target "$INSTALL/deps" --no-compile \
-    'PySide6-Essentials>=6.8,<7' 'Pygments>=2.15'
-# uv --target 会生成 pyside6-* / pygmentize 等开发期控制台脚本，其 shebang
-# 绑定构建机解释器；运行期用不到（qrc 已在源码里编好），直接剔除。
-rm -rf "$INSTALL/deps/bin"
+# 依赖里的 __pycache__ 绑构建机 Python 版本，目标机版本不同会误判；统一剔除。
+find "$INSTALL/deps" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+find "$INSTALL/deps" -type f -name '*.pyc' -delete 2>/dev/null || true
 # 防回归：依赖目录不得残留绝对符号链接、venv 标记或构建机路径
 if find "$INSTALL/deps" -type l -lname '/*' | grep -q .; then
     echo "打包中止：依赖目录含指向构建机的绝对符号链接" >&2
@@ -78,9 +105,9 @@ if find "$INSTALL/deps" -name '_virtualenv.pth' -o -name 'pyvenv.cfg' | grep -q 
     exit 1
 fi
 if grep -rlE '/home/zhang|/tmp/clipllm02-deb' "$INSTALL/deps" \
-        --exclude='*.so' 2>/dev/null | grep -q .; then
+        --exclude='*.so' --exclude='*.pyc' 2>/dev/null | grep -q .; then
     echo "打包中止：依赖目录残留构建机路径" >&2
-    grep -rlE '/home/zhang|/tmp/clipllm02-deb' "$INSTALL/deps" --exclude='*.so' 2>/dev/null | head >&2
+    grep -rlE '/home/zhang|/tmp/clipllm02-deb' "$INSTALL/deps" --exclude='*.so' --exclude='*.pyc' 2>/dev/null | head >&2
     exit 1
 fi
 
@@ -155,7 +182,7 @@ if [ -z "$PY" ]; then
     echo "clipllm02: 未找到系统 python3（需 >= 3.10）" >&2
 else
     if ! PYTHONPATH=/opt/clipllm02/src:/opt/clipllm02/deps "$PY" \
-            -c "import clipllm02, PySide6" >/dev/null 2>&1; then
+            -c "import clipllm02, PySide6.QtWebEngineCore, PySide6.QtWebEngineWidgets" >/dev/null 2>&1; then
         echo "clipllm02: 导入自检失败，请运行 clipllm02-doctor 查看详情" >&2
     fi
 fi
