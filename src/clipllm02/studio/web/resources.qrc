@@ -1,0 +1,35 @@
+<RCC>
+  <qresource prefix="/">
+    <file alias="pages/detect.html">pages/detect.html</file>
+    <file alias="pages/all-styles.css">pages/all-styles.css</file>
+    <file alias="pages/tabstrip.js">pages/tabstrip.js</file>
+    <file alias="pages/result.html">pages/result.html</file>
+    <file alias="pages/settings.html">pages/settings.html</file>
+    <file alias="pages/container.html">pages/container.html</file>
+    <file alias="vendor/plotly.min.js">vendor/plotly.min.js</file>
+    <file alias="vendor/echarts.min.js">vendor/echarts.min.js</file>
+    <file alias="vendor/katex.min.js">vendor/katex.min.js</file>
+    <file alias="vendor/katex.min.css">vendor/katex.min.css</file>
+    <file alias="vendor/fonts/KaTeX_AMS-Regular.woff2">vendor/fonts/KaTeX_AMS-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Caligraphic-Bold.woff2">vendor/fonts/KaTeX_Caligraphic-Bold.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Caligraphic-Regular.woff2">vendor/fonts/KaTeX_Caligraphic-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Fraktur-Bold.woff2">vendor/fonts/KaTeX_Fraktur-Bold.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Fraktur-Regular.woff2">vendor/fonts/KaTeX_Fraktur-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Main-Bold.woff2">vendor/fonts/KaTeX_Main-Bold.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Main-BoldItalic.woff2">vendor/fonts/KaTeX_Main-BoldItalic.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Main-Italic.woff2">vendor/fonts/KaTeX_Main-Italic.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Main-Regular.woff2">vendor/fonts/KaTeX_Main-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Math-BoldItalic.woff2">vendor/fonts/KaTeX_Math-BoldItalic.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Math-Italic.woff2">vendor/fonts/KaTeX_Math-Italic.woff2</file>
+    <file alias="vendor/fonts/KaTeX_SansSerif-Bold.woff2">vendor/fonts/KaTeX_SansSerif-Bold.woff2</file>
+    <file alias="vendor/fonts/KaTeX_SansSerif-Italic.woff2">vendor/fonts/KaTeX_SansSerif-Italic.woff2</file>
+    <file alias="vendor/fonts/KaTeX_SansSerif-Regular.woff2">vendor/fonts/KaTeX_SansSerif-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Script-Regular.woff2">vendor/fonts/KaTeX_Script-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Size1-Regular.woff2">vendor/fonts/KaTeX_Size1-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Size2-Regular.woff2">vendor/fonts/KaTeX_Size2-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Size3-Regular.woff2">vendor/fonts/KaTeX_Size3-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Size4-Regular.woff2">vendor/fonts/KaTeX_Size4-Regular.woff2</file>
+    <file alias="vendor/fonts/KaTeX_Typewriter-Regular.woff2">vendor/fonts/KaTeX_Typewriter-Regular.woff2</file>
+    <file alias="vendor/mermaid.min.js">vendor/mermaid.min.js</file>
+  </qresource>
+</RCC>

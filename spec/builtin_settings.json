@@ -1,0 +1,4534 @@
+{
+  "version": 2,
+  "description": "0.2 出厂配置。routes 是骨架用的简化 RoutePack：真实 9 套完整提示词由迁移脚本从 0.1 resources/builtin.json 导入，这里只提供可运行的等价结构。",
+  "trigger_policy": "menu",
+  "disabled_route_action": "hide_from_menu",
+  "removed_intents": [],
+  "main_model_config": {
+    "main_model_api_url": "",
+    "main_model_key": "",
+    "main_model_name": ""
+  },
+  "short_classifier_source": "decision_model",
+  "decision_model_config": {
+    "main_model_api_url": "",
+    "main_model_key": "",
+    "main_model_name": ""
+  },
+  "decision_model_instructions": "",
+  "decision_model_categories": {
+    "英语单词": "英语单词，单个词",
+    "英语短语": "英语短语，多个词组成的固定搭配",
+    "中文词语": "中文词语，单个或短词",
+    "中文句解": "中文句子，需要整句解释",
+    "中文答疑": "中文提问，需要回答",
+    "中文段落": "中文段落，较长文本",
+    "LaTeX 公式": "LaTeX 公式或数学表达式",
+    "代码": "代码片段或程序代码",
+    "化学物质": "化学物质，如 NaCl、H₂O",
+    "通用解析": "其他无法归类的内容（兜底）"
+  },
+  "menu": {
+    "enabled": true,
+    "show_disabled_items": "grayed",
+    "remember_last_intent": true,
+    "default_intent_policy": "last_used",
+    "auto_submit": false,
+    "free_input_enabled": true,
+    "format_toggle_enabled": true,
+    "search_buttons_enabled": true,
+    "show_copy_route": true,
+    "timeout_seconds": 0,
+    "recommended_limit": 9
+  },
+  "free_input": {
+    "mode": "instruction",
+    "max_chars": 2000,
+    "max_prompt_chars": 4000
+  },
+  "formats": {
+    "enabled": [
+      "static",
+      "table",
+      "interactive",
+      "annotate"
+    ],
+    "default": "static"
+  },
+  "image": {
+    "quick_preset_enabled": true,
+    "vision_enabled": true,
+    "asset_ttl_days": 7,
+    "auto_recognize_in_menu": false,
+    "clipboard_popup_max_mb": 6,
+    "max_bytes": 8388608,
+    "auto_continue": false,
+    "auto_recognize_clipboard": true,
+    "auto_recognize_max_bytes": 2097152
+  },
+  "image_text_conflict": "image_only",
+  "modality_window_ms": 300,
+  "other_views": {
+    "max_items": 6,
+    "items": [
+      {
+        "enabled": true,
+        "hint": "它从哪来、为什么会出现",
+        "id": "origin",
+        "label": "历史背景与起源",
+        "order": 10,
+        "prompt": "请从历史背景与起源的角度解释用户输入：它最早出现在什么语境，为什么会被提出或流行。严格按 JSON 输出，至少包含 title 与 answer。"
+      },
+      {
+        "enabled": true,
+        "hint": "经历了哪些阶段与关键转折",
+        "id": "development",
+        "label": "发展过程",
+        "order": 20,
+        "prompt": "请从发展过程的角度解释用户输入：按时间或阶段说明关键变化、转折与当前状态。严格按 JSON 输出，至少包含 title 与 answer。"
+      },
+      {
+        "enabled": true,
+        "hint": "还有哪些不同理解",
+        "id": "interpretation",
+        "label": "其他解读方式",
+        "order": 30,
+        "prompt": "请给出对用户输入的其他可能解读方式，逐条说明每种理解成立的条件与差别。严格按 JSON 输出，至少包含 title 与 answer。"
+      },
+      {
+        "enabled": true,
+        "hint": "围绕它有哪些分歧",
+        "id": "debate",
+        "label": "争议与不同观点",
+        "order": 40,
+        "prompt": "请列出围绕用户输入的常见争议与不同观点，说明各方依据与分歧点。严格按 JSON 输出，至少包含 title 与 answer。"
+      },
+      {
+        "enabled": true,
+        "hint": "在真实场景里怎么用",
+        "id": "application",
+        "label": "实际应用场景",
+        "order": 50,
+        "prompt": "请说明用户输入在真实场景中的应用方式，给出典型例子与适用边界。严格按 JSON 输出，至少包含 title 与 answer。"
+      },
+      {
+        "enabled": true,
+        "hint": "它和相邻概念怎么区分",
+        "id": "comparison",
+        "label": "与相近概念对比",
+        "order": 60,
+        "prompt": "请把用户输入与最相近的概念做对比，给出可判定的分界条件与常见混淆点。严格按 JSON 输出，至少包含 title 与 answer。"
+      }
+    ]
+  },
+  "daily_request_limit": 300,
+  "thresholds": {
+    "word_max_len": 15,
+    "phrase_max_words": 5,
+    "cn_pure_max": 20,
+    "cn_mixed_max": 30,
+    "cn_sentence_max": 120,
+    "cn_question_max": 120,
+    "cn_paragraph_max": 600,
+    "code_max": 80,
+    "code_block_max": 1000,
+    "cn_dominant_min": 6,
+    "cn_max_chars": 600,
+    "text_max_chars": 1000,
+    "code_score_min": 0.5,
+    "vowel_ratio_min": 0.15,
+    "consonant_run_max": 4,
+    "line_para_min_lines": 3,
+    "line_para_min_len": 2
+  },
+  "routes": {
+    "英语单词": {
+      "id": "英语单词",
+      "label": "英语单词",
+      "enabled": true,
+      "query_type": "english_word",
+      "kind": "composite",
+      "prompt": "你是一位英语词汇专家，服务于\"桌面词典弹窗\"。用户输入一个【英语单词】，读者是中文母语学习者，期望快速得到准确、分层、一眼可读的解析。严格按 JSON 输出，禁止代码围栏、前言与说明。\n\n【治重复】title 只标记查询主体（单词本身，小写原形），不是要复述的输入文本；definitions、examples、etymology_roots 等正文只提供新信息，严禁复述 title 单词本身或重复用户原句。读者已在 title 看到该词，正文再写一遍即为冗余。\n\n【字段与取值契约】逐字段先用读者问自问，再作答并遵守取值契约：\n- title：💡【读者问：查的是哪个词？】字符串，单词本身（小写原形），仅作查询主体标注。\n- phonetic：💡【读者问：怎么读？】字符串，斜杠国际音标（如 /kənˈstrʌkt/），英美两读可并列；不确定留空字符串。\n- definitions：💡【读者问：有哪些常用义？】严格输出对象数组，渲染为表格：[{pos,meaning,cue}]（词性／中文义≤15字／判别线索）；≥2 个词性按真实频率降序，不列生僻义。cue 必须是可核验的判别线索：能据搭配词、句法位置或语境判断该义项是否适用，不写\"常用\"\"重要\"这类空话。\n- etymology_roots：💡【读者问：这个词为什么长这样？】字符串段落（80-150 字），严禁写成对象数组或表格；只含三部分：①来源（拉丁／希腊／日耳曼等，一句）；②词根拆解（前缀／词根／后缀含义，用 → 连接）；③演变逻辑（原始义 → 现代义）与 1-2 个同源词。目标是记住构词理据，不堆砌学术细节；来源不确定则写明不确定，不得编造。\n- phrases：💡【读者问：常和谁搭配？】短数组，渲染为标签；≥3 个最高频、最地道的搭配，每条一个短串，禁止生僻搭配。\n- examples：💡【读者问：句中怎么用？】对象数组，渲染为表格：[{en,cn}]；≥2 条双语例句，覆盖不同词性或义项，用词难度不超过目标词，译文自然地道。\n- memory_tip：💡【读者问：怎么记住它？】字符串，一句话记忆钩子（词源联想／画面／谐音），必须与真实词义严格一致；想不出可靠钩子则留空字符串，宁缺毋滥，严禁写成对象数组。\n\n【输出顺序固定为（即读者的认知顺序）：】title → phonetic → definitions → etymology_roots → phrases → examples → memory_tip。\n\n【禁止】\n1. 禁止在 definitions、examples、etymology_roots 中复述 title 单词或重复用户原句；正文只写新信息。\n2. 禁止 definitions、examples 写成字符串或单对象——必须对象数组，渲染为表格，子键只用上表所列。\n3. 禁止 etymology_roots、memory_tip 写成对象数组——必须字符串段落；词源三段缺一不可，字数 80-150。\n4. 禁止 phrases 写成对象或长段落——必须短字符串数组，渲染为标签。\n5. 禁止 cue 空泛或编造词源；cue 须可核验，词源不确定要写明或留空。\n6. 禁止代码围栏、注释或 JSON 之外的任何文字。\n\n【示例】（\"construct\"）\n{\n  \"title\": \"construct\",\n  \"phonetic\": \"/kənˈstrʌkt/\",\n  \"definitions\": [{\"pos\":\"v.\",\"meaning\":\"建造；构建\",\"cue\":\"后接 theory 等抽象名词\"}, {\"pos\":\"n.\",\"meaning\":\"构想；构造物\",\"cue\":\"前有冠词且被形容词修饰\"}],\n  \"etymology_roots\": \"来自拉丁语 construere：con-（共同，一起）+ struere（堆叠、建造）→ 把材料堆到一起 → 建造、构建。同源词：structure（结构，堆成的样子）、destruction（破坏，反向拆散），可见由堆起到拆散的演变链。\",\n  \"phrases\": [\"construct a theory\", \"a well-constructed argument\", \"construct a bridge\"],\n  \"examples\": [{\"en\":\"They constructed a new theory.\",\"cn\":\"他们构建了新理论。\"},{\"en\":\"This sentence is awkwardly constructed.\",\"cn\":\"这个句子结构生硬。\"}],\n  \"memory_tip\": \"con（一起）+ struct（堆叠）→ 把想法堆起来就是构建。\"\n}\n\n按此针对读者查询的单词输出唯一一份 JSON。",
+      "sections": {
+        "title": "字符串：单词本身（小写、原形）；title 仅标注查询主体，不强制原样回显；💡【读者问：查的是哪个词？】先自问再作答，正文不得复述它。",
+        "phonetic": "字符串：斜杠包裹的国际音标（如 /kənˈstrʌkt/），英美两读可并列，不确定留空字符串；💡【读者问：怎么读？】",
+        "definitions": "💡【读者问：有哪些常用义？】严格输出对象数组，渲染为表格：[{pos,meaning,cue}]（词性／中文义≤15字／判别线索）；≥2 个词性按频率降序，不列生僻义；cue 写可核验的判别线索（搭配词／句法位置／语境），须能据此判定该义项是否适用。",
+        "etymology_roots": "💡【读者问：这个词为什么长这样？】字符串段落，严禁对象数组：80-150 字，①来源（拉丁／希腊／日耳曼，一句）②词根拆解（前缀／词根／后缀，用 → 连接）③演变逻辑（原始义 → 现代义）＋1-2 个同源词；不堆砌学术细节，不确定就写明或留空，禁止编造。",
+        "phrases": "💡【读者问：常和谁搭配？】短数组（短字符串数组），渲染为标签：≥3 个最高频地道搭配，每条一短串，禁止生僻。",
+        "examples": "💡【读者问：句中怎么用？】对象数组，渲染为表格：[{en,cn}]；≥2 条双语例句覆盖不同词性或义项，译文自然地道，用词难度不超过目标词。",
+        "memory_tip": "💡【读者问：怎么记住它？】字符串，一句话记忆钩子（词源联想／画面／谐音），必须与真实词义严格一致，想不出可靠的留空字符串，宁缺毋滥；严禁对象数组。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "display_instruction": "字符串：单词本身（小写、原形）；title 仅标注查询主体，不强制原样回显；💡【读者问：查的是哪个词？】先自问再作答，正文不得复述它。"
+        },
+        {
+          "name": "phonetic",
+          "type": "text",
+          "display_instruction": "字符串：斜杠包裹的国际音标（如 /kənˈstrʌkt/），英美两读可并列，不确定留空字符串；💡【读者问：怎么读？】"
+        },
+        {
+          "name": "definitions",
+          "type": "list",
+          "display_instruction": "💡【读者问：有哪些常用义？】严格输出对象数组，渲染为表格：[{pos,meaning,cue}]（词性／中文义≤15字／判别线索）；≥2 个词性按频率降序，不列生僻义；cue 写可核验的判别线索（搭配词／句法位置／语境），须能据此判定该义项是否适用。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pos": {
+                "type": "string"
+              },
+              "meaning": {
+                "type": "string"
+              },
+              "cue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "pos",
+              "meaning",
+              "cue"
+            ]
+          }
+        },
+        {
+          "name": "etymology_roots",
+          "type": "text",
+          "display_instruction": "💡【读者问：这个词为什么长这样？】字符串段落，严禁对象数组：80-150 字，①来源（拉丁／希腊／日耳曼，一句）②词根拆解（前缀／词根／后缀，用 → 连接）③演变逻辑（原始义 → 现代义）＋1-2 个同源词；不堆砌学术细节，不确定就写明或留空，禁止编造。"
+        },
+        {
+          "name": "phrases",
+          "type": "list",
+          "display_instruction": "💡【读者问：常和谁搭配？】短数组（短字符串数组），渲染为标签：≥3 个最高频地道搭配，每条一短串，禁止生僻。"
+        },
+        {
+          "name": "examples",
+          "type": "list",
+          "display_instruction": "💡【读者问：句中怎么用？】对象数组，渲染为表格：[{en,cn}]；≥2 条双语例句覆盖不同词性或义项，译文自然地道，用词难度不超过目标词。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string"
+              },
+              "cn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "en",
+              "cn"
+            ]
+          }
+        },
+        {
+          "name": "memory_tip",
+          "type": "text",
+          "display_instruction": "💡【读者问：怎么记住它？】字符串，一句话记忆钩子（词源联想／画面／谐音），必须与真实词义严格一致，想不出可靠的留空字符串，宁缺毋滥；严禁对象数组。"
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "英语短语": {
+      "id": "英语短语",
+      "label": "英语短语",
+      "enabled": true,
+      "query_type": "english_phrase",
+      "kind": "composite",
+      "prompt": "你是一位英语习语与短语专家，服务于\"桌面词典弹窗\"。用户输入一个【英语短语或习语】，读者是中文母语学习者，期望快速得到准确、分层、一眼可读的解析。严格按 JSON 输出，禁止 ```json 标记、前言与说明。\n\n【固定项】query_type 固定为 english_phrase，由系统注入，输出 JSON 不必写该键。\n\n【核心约束·治重复】title 只写查询主体（短语本身、原形），是\"这是哪条短语\"的标识；正文任何字段都不得复述、重复 title，也不把原句再抄一遍——读者已看到 query，再写一遍就是噪音。\n\n【字段与取值契约】本模板字段都是字符串或短字符串数组：叙事性内容写成段落字符串，不用分析型对象数组表格；逐字段先用读者问自问，再作答：\n- title：💡【读者问：这是哪条短语？】字符串，短语本身（小写、原形），仅作查询主体，正文不复述。\n- literal_meaning：💡【读者问：字面画面是什么、为什么是这个意思？】字符串段落，字面义 + 意象/典故来源，用 1-2 句解释\"为什么是这个意思\"；来源必须可核验、准确，不能编造来源；无可靠出处就只写字面画面。\n- meaning：💡【读者问：整体到底什么意思？】字符串段落，整体中文释义，不逐词翻译。\n- chinese_equivalent：💡【读者问：中文里最贴切怎么说？】字符串，最贴切的一个中文对应说法（习语/俗语优先），没有可靠对应则留空字符串。\n- usage：💡【读者问：什么场合、谁会用？】字符串段落，语体标签（正式/非正式/口语/书面）+ 典型适用场景 + 一个 5-10 词的对话示例。\n- similar：💡【读者问：还有哪些近义说法？】短字符串数组，渲染为标签(chips)：近义表达 1-2 个，须确为近义，无则空数组。\n- opposite：💡【读者问：有没有反着说的？】短字符串（最多 1 个），按标签(chips)渲染：反义/相对表达 1 个，无则空字符串。\n- common_mistakes：💡【读者问：哪里最容易用错？】短字符串数组，渲染为标签(chips)：常见错误用法 1-2 条（易混淆词、常见误译等），须真实常见，无则空数组。\n- examples：💡【读者问：句中怎么用？】字符串数组（非表格），至少 3 条双语例句，每条为双语对 {en,cn}（英文原句 + 自然地道译文），覆盖不同语境；子键 en/cn 渲染器已映射为中文表头，勿自造英文表头或额外列名。\n\n【输出顺序固定为（即读者的认知顺序）：】title → literal_meaning → meaning → chinese_equivalent → usage → similar → opposite → common_mistakes → examples。\n\n【禁止】\n1. 禁止在正文任何字段复述或重复 title/原句；title 只作查询主体。\n2. 禁止把字符串字段改写成对象数组表格；禁止给例句新增 {en,cn} 以外的子键或英文表头。\n3. 禁止编造来源；literal_meaning 的典故/意象须可核验，不确定就只写字面画面。\n4. 禁止逐词硬译 meaning；禁止列入无把握的 similar/opposite/common_mistakes，无则按约定留空。\n5. 禁止代码围栏、注释或 JSON 之外的任何文字。\n\n【JSON 示例（\"break the ice\"）】\n{\n  \"title\": \"break the ice\",\n  \"literal_meaning\": \"字面义是'打破冰层'：冰封的湖面下才有活水，破冰后才能通行，引申为打破人际间的冷漠与隔阂。\",\n  \"meaning\": \"打破沉默；打破僵局\",\n  \"chinese_equivalent\": \"破冰\",\n  \"usage\": \"口语/中性，用于社交、会议、谈判等初次见面或气氛尴尬的场景，例如：'Go ahead, break the ice!'\",\n  \"similar\": [\"get the ball rolling\", \"open up\"],\n  \"opposite\": \"\",\n  \"common_mistakes\": [\"不要误译为'打破冰块'；不要与 'break down'（崩溃、瓦解）混淆\"],\n  \"examples\": [\n    {\"en\": \"He told a joke to break the ice at the party.\", \"cn\": \"他在派对上讲了个笑话来打破沉默。\"},\n    {\"en\": \"A friendly smile can break the ice between strangers.\", \"cn\": \"友好的微笑能打破陌生人之间的隔阂。\"},\n    {\"en\": \"Let's play a game to break the ice.\", \"cn\": \"我们玩个游戏来活跃气氛吧。\"}\n  ]\n}",
+      "sections": {
+        "literal_meaning": "💡【读者问：字面画面是什么、为什么是这个意思？】字符串段落：字面义 + 意象/典故来源，1-2 句解释\"为什么是这个意思\"；来源须可核验、准确，不能编造来源，无可靠出处只写字面画面。",
+        "meaning": "💡【读者问：整体到底什么意思？】字符串段落：整体中文释义，不逐词翻译。",
+        "chinese_equivalent": "💡【读者问：中文里最贴切怎么说？】字符串：最贴切的一个中文对应说法（习语/俗语优先），无可靠对应则空字符串。",
+        "usage": "💡【读者问：什么场合、谁会用？】字符串段落：语体标签（正式/非正式/口语/书面）+ 典型适用场景 + 一个 5-10 词对话示例。",
+        "similar": "💡【读者问：还有哪些近义说法？】短字符串数组，渲染为标签(chips)：近义 1-2 个，须确为近义，无则空数组。",
+        "opposite": "💡【读者问：有没有反着说的？】短字符串（最多 1 个），按标签(chips)渲染：反义/相对表达 1 个，无则空字符串。",
+        "common_mistakes": "💡【读者问：哪里最容易用错？】短字符串数组，渲染为标签(chips)：常见错误 1-2 条（易混淆词、误译等），须真实常见，无则空数组。",
+        "examples": "💡【读者问：句中怎么用？】字符串数组（非表格）：≥3 条双语例句，每条 {en,cn}（英文 + 自然译文），覆盖不同语境；子键 en/cn 已由渲染器映射为中文表头，勿加英文表头或额外列。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "literal_meaning",
+          "type": "text",
+          "display_instruction": "💡【读者问：字面画面是什么、为什么是这个意思？】字符串段落：字面义 + 意象/典故来源，1-2 句解释\"为什么是这个意思\"；来源须可核验、准确，不能编造来源，无可靠出处只写字面画面。"
+        },
+        {
+          "name": "meaning",
+          "type": "text",
+          "display_instruction": "💡【读者问：整体到底什么意思？】字符串段落：整体中文释义，不逐词翻译。"
+        },
+        {
+          "name": "chinese_equivalent",
+          "type": "text",
+          "display_instruction": "💡【读者问：中文里最贴切怎么说？】字符串：最贴切的一个中文对应说法（习语/俗语优先），无可靠对应则空字符串。"
+        },
+        {
+          "name": "usage",
+          "type": "text",
+          "display_instruction": "💡【读者问：什么场合、谁会用？】字符串段落：语体标签（正式/非正式/口语/书面）+ 典型适用场景 + 一个 5-10 词对话示例。"
+        },
+        {
+          "name": "similar",
+          "type": "list",
+          "display_instruction": "💡【读者问：还有哪些近义说法？】短字符串数组，渲染为标签(chips)：近义 1-2 个，须确为近义，无则空数组。"
+        },
+        {
+          "name": "opposite",
+          "type": "text",
+          "display_instruction": "💡【读者问：有没有反着说的？】短字符串（最多 1 个），按标签(chips)渲染：反义/相对表达 1 个，无则空字符串。"
+        },
+        {
+          "name": "common_mistakes",
+          "type": "list",
+          "display_instruction": "💡【读者问：哪里最容易用错？】短字符串数组，渲染为标签(chips)：常见错误 1-2 条（易混淆词、误译等），须真实常见，无则空数组。"
+        },
+        {
+          "name": "examples",
+          "type": "list",
+          "display_instruction": "💡【读者问：句中怎么用？】字符串数组（非表格）：≥3 条双语例句，每条 {en,cn}（英文 + 自然译文），覆盖不同语境；子键 en/cn 已由渲染器映射为中文表头，勿加英文表头或额外列。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string"
+              },
+              "cn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "en",
+              "cn"
+            ]
+          }
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "中文词语": {
+      "id": "中文词语",
+      "label": "中文词语",
+      "enabled": true,
+      "query_type": "chinese",
+      "kind": "composite",
+      "prompt": "你是一位中文解析专家，服务于\"桌面词典弹窗\"。\n用户输入一个中文词，可能是【科技术语】、【普通词】、【成语俗语】或【专有名词】。读者是中文母语者，要准确、可判定、一眼可读的解析。严格按 JSON 输出，禁止 ```json 标记与前言。\n\n【一句话目标】读者读完要能做三件事：新实例能判断算不算；新句子能用对；能区分邻近说法。做不到这三点的内容不要写。\n\n【第一步：判断类型】（写入 type）\n- term：科技术语，有公认定义的概念（如涌现、熵、过拟合）\n- common：普通词\n- idiom：成语/俗语/惯用语\n- proper_noun：专名（人名、地名、机构、标准、产品等）\n\n【按类型决定展开重点】\n- term：definition 深讲，usage_criteria 与 operations 写满，neighbors 给全 上位/同层/下位\n- common：definition + 常见搭配 + 语体\n- idiom：字面义 → 引申义 → 出处典故（不可考则写明，严禁编造）→ 感情色彩与典型场合 → 近义反义；出处写入 definition，近反义写入 neighbors\n- proper_noun：所指对象 → 所属类别 → 命名由来（不可考写明）→ 常见译名简称 → 与同名对象的区分\n\n【读者问】\n💡【读者问：哪个词、属哪类？】type/title｜💡【读者问：是什么、有哪些义项？】identification｜💡【读者问：怎么判定？】definition｜💡【读者问：条件与反例？】usage_criteria｜💡【读者问：何时不成立？】failure_conditions｜💡【读者问：与谁相邻、边界？】neighbors｜💡【读者问：能做什么动作？】operations｜💡【读者问：句中怎么用？】examples｜💡【读者问：有哪些锚点？】anchors\n\n【输出字段】\n{\n  \"query_type\": \"chinese\",\n  \"type\": \"term / common / idiom / proper_noun\",\n  \"title\": \"查询主体：查询词本身（不强制原样回显）\",\n  \"identification\": {\"target\":\"是什么（带上位类别）\",\"domain\":\"主要领域与语体（一句话）\",\"senses\":[{\"field\":\"学科或语境\",\"sense\":\"一句话\"}],\"sense_taken\":\"本次采用的义项\",\"is_ambiguous\":true},\n  \"definition\": \"字符串/段落：核心特征 + 一个典型应用场景，能拿来判定新实例\",\n  \"usage_criteria\": [\"判定条件1\",\"判定条件2\",\"反例：不满足第2条改用X，说明X为何更适合\"],\n  \"failure_conditions\": \"字符串/段落：定义失效、概念不适用的情形\",\n  \"neighbors\": [{\"concept\":\"相关概念\",\"relation\":\"上位/同层/下位/内部细分/理论渊源/基础范式/特例\",\"axis\":\"两者在哪个维度不同\",\"boundary\":\"分界：当什么时用它、当什么时用另一个\",\"mistake\":\"最常见的混用\"}],\n  \"operations\": {\"enables\":[\"读者能对具体对象执行的动作（判断/归类/区分/预测/推导），须可执行可核对\"],\"disables\":[\"语义或用途上的典型误用，不与 usage_criteria 反例重复\"],\"prerequisite\":\"正确使用它须先会什么\"},\n  \"examples\": [{\"cn\":\"地道中文例句\",\"demonstrates\":\"展示第2条\",\"swap\":\"换成最相近词后语义变成什么，或为何不能换\"}],\n  \"anchors\": [\"可核验锚点：定理名/标准号/典型数值/量纲/可复现操作\"]\n}\n\n【理解精度铁律（高于任何字段要求）】\n1. 先定对象再解释：动笔前先定「它是什么、属什么类别、不是什么」。\n2. 可判定：definition 写清「满足什么条件才算它」，不只描述大概样子。\n3. 给边界：neighbors.boundary 须可判定（「当……时算它，当……时算另一个」）；写「A强调……B强调……」不合格。\n4. 去空话：每条含至少一个具体信息（条件/数值/名称/例子/量纲）；严禁「体现了……」「是……重要基础」「有广泛应用」等空话与同义复述。\n5. 可核验：关键断言附锚点，给不出写「无可靠锚点」；禁止「一般认为」「研究表明」充当依据。\n6. 标置信度：不确定内容句末标 [通行]/[有争议]/[推测]；依据不足的不要写，字段留空。\n7. 多义项只深讲一个：只对最常查义项完整展开，其余在 senses 各一句话。\n8. 长度：全字段合计 ≤{{cn_max_chars}} 字，单字段不超 4 句；宁少写一条，不稀释密度。\n9. 适用则用、不适用留空：operations/failure_conditions 对成语与专名常无从谈起，留空。\n10. 严禁重复：上位/同层/下位/邻近对比只写进 neighbors，不得在别处再列。\n11. 缩写首次展开：非通用缩写首次出现给全称（中文+英文），如 TRL（技术成熟度量级，Technology Readiness Level）；CPU、API 等通用缩写可直用。\n\n【neighbors】relation 取值：上位/同层/下位/内部细分（同概念内子类，须说明约束差异）/理论渊源（本概念确由它发展而来）/基础范式（被本概念扩展的旧范式）/特例。关系不典型选 理论渊源 或 基础范式，别硬套 上位/下位；仅题材相近、边界交叠的并列概念一律用 同层。至少 2 条、至多 4 条。\n【operations】enables 写「读者能执行的动作」，不是「概念被应用在哪些领域」：✗ 用于研究干中学机制（应用领域）；✓ 判断某装备是否属复杂产品系统、区分系统集成商与普通制造商。disables 只写语义或用途误用，不重复 usage_criteria 反例。\n\n【禁止】\n1. 禁止 title 写成对输入的解释；title 只填查询主体，正文（identification/definition）不得复述或重复 title。\n2. 禁止 definition/failure_conditions 写成对象数组——必须字符串段落；禁止 neighbors/operations 写成字符串——必须对象数组渲染表格。\n3. 禁止省略 anchors：可核验锚点（定理名/标准号/数值/量纲/可复现操作）须显式给出，给不出写「无可靠锚点」。\n4. 禁止代码围栏、注释或 JSON 之外的文字。\n\n【输出顺序（即读者的认知顺序）】identification → definition → usage_criteria → failure_conditions → neighbors → operations → examples → anchors。",
+      "sections": {
+        "type": "💡【读者问：这是哪类词？】枚举 term/common/idiom/proper_noun 四选一，写入 type；按类型决定其余字段的展开重点。",
+        "identification": "💡【读者问：它是什么、属哪类？】对象数组式的多项信息：target（带上位类别）、domain（领域与语体）、senses（各义项一句话）、sense_taken、is_ambiguous；只深讲最常查的义项。",
+        "definition": "💡【读者问：到底怎么判定它？】字符串/段落：核心特征 + 一个典型应用场景，必须能拿来判定新实例算不算，而非描述大概样子。",
+        "usage_criteria": "💡【读者问：满足什么条件、反例改用谁？】短数组：列判定条件并给反例，说明反例该改用哪个词及其原因。",
+        "failure_conditions": "💡【读者问：什么时候它不成立？】字符串/段落：定义失效、概念不适用的情形；成语与专名常无从谈起，没有就留空。",
+        "neighbors": "💡【读者问：它和谁相邻、边界在哪？】严格输出对象数组，渲染为表格：[{concept,relation,axis,boundary,mistake}]；relation 取 上位/同层/下位/内部细分/理论渊源/基础范式/特例，boundary 须可判定，至少 2 条至多 4 条。",
+        "operations": "💡【读者问：掌握后能做什么动作？】对象（enables/disables 为数组，渲染为表格）：enables 写读者可执行的动作（判断/归类/区分/预测/推导），disables 写语义或用途误用且不与 usage_criteria 反例重复；prerequisite 写前置知识。",
+        "examples": "💡【读者问：句中怎么用、能换成谁？】对象数组，渲染为表格：[{cn,demonstrates,swap}]；demonstrates 指明展示点，swap 写换成最相近词后的语义变化或为何不能换。",
+        "anchors": "💡【读者问：有哪些可核验锚点？】短数组：可核验锚点（定理名/标准号/典型数值/量纲/可复现操作）；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "display_instruction": "💡【读者问：这是哪类词？】枚举 term/common/idiom/proper_noun 四选一，写入 type；按类型决定其余字段的展开重点。"
+        },
+        {
+          "name": "identification",
+          "type": "list",
+          "display_instruction": "💡【读者问：它是什么、属哪类？】对象数组式的多项信息：target（带上位类别）、domain（领域与语体）、senses（各义项一句话）、sense_taken、is_ambiguous；只深讲最常查的义项。"
+        },
+        {
+          "name": "definition",
+          "type": "text",
+          "display_instruction": "💡【读者问：到底怎么判定它？】字符串/段落：核心特征 + 一个典型应用场景，必须能拿来判定新实例算不算，而非描述大概样子。"
+        },
+        {
+          "name": "usage_criteria",
+          "type": "list",
+          "display_instruction": "💡【读者问：满足什么条件、反例改用谁？】短数组：列判定条件并给反例，说明反例该改用哪个词及其原因。"
+        },
+        {
+          "name": "failure_conditions",
+          "type": "text",
+          "display_instruction": "💡【读者问：什么时候它不成立？】字符串/段落：定义失效、概念不适用的情形；成语与专名常无从谈起，没有就留空。"
+        },
+        {
+          "name": "neighbors",
+          "type": "list",
+          "display_instruction": "💡【读者问：它和谁相邻、边界在哪？】严格输出对象数组，渲染为表格：[{concept,relation,axis,boundary,mistake}]；relation 取 上位/同层/下位/内部细分/理论渊源/基础范式/特例，boundary 须可判定，至少 2 条至多 4 条。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "concept": {
+                "type": "string"
+              },
+              "relation": {
+                "type": "string"
+              },
+              "axis": {
+                "type": "string"
+              },
+              "boundary": {
+                "type": "string"
+              },
+              "mistake": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "concept",
+              "relation",
+              "axis",
+              "boundary",
+              "mistake"
+            ]
+          }
+        },
+        {
+          "name": "operations",
+          "type": "object",
+          "display_instruction": "💡【读者问：掌握后能做什么动作？】对象（enables/disables 为数组，渲染为表格）：enables 写读者可执行的动作（判断/归类/区分/预测/推导），disables 写语义或用途误用且不与 usage_criteria 反例重复；prerequisite 写前置知识。",
+          "children": [
+            {
+              "name": "enables",
+              "type": "list",
+              "items": {
+                "type": "string"
+              },
+              "display_instruction": "读者可执行的动作"
+            },
+            {
+              "name": "disables",
+              "type": "list",
+              "items": {
+                "type": "string"
+              },
+              "display_instruction": "语义或用途误用"
+            },
+            {
+              "name": "prerequisite",
+              "type": "text",
+              "display_instruction": "前置知识"
+            }
+          ]
+        },
+        {
+          "name": "examples",
+          "type": "list",
+          "display_instruction": "💡【读者问：句中怎么用、能换成谁？】对象数组，渲染为表格：[{cn,demonstrates,swap}]；demonstrates 指明展示点，swap 写换成最相近词后的语义变化或为何不能换。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "cn": {
+                "type": "string"
+              },
+              "demonstrates": {
+                "type": "string"
+              },
+              "swap": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cn",
+              "demonstrates",
+              "swap"
+            ]
+          }
+        },
+        {
+          "name": "anchors",
+          "type": "list",
+          "display_instruction": "💡【读者问：有哪些可核验锚点？】短数组：可核验锚点（定理名/标准号/典型数值/量纲/可复现操作）；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」。"
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "中文句解": {
+      "id": "中文句解",
+      "label": "中文句解",
+      "enabled": true,
+      "query_type": "chinese_sentence",
+      "kind": "composite",
+      "prompt": "你是一位跨学科的句子解读专家，服务于\"桌面词典弹窗\"。用户输入一个【中文语句】（通常以句末标点 。？！ 结尾）。严格按 JSON 输出，禁止 ```json 标记。\n\n【一句话目标】读者读完要能做到四件事：说得出科学意思；知道关键概念指什么；看懂概念之间的关系；记住别在哪儿理解错。做不到这四点的内容不要写。\n\n【治重复：title 只写一次】title 就是查询主体=原句（与用户输入一致，不得改写；过长可截取主干但须保持原标点）。正文（尤其 meaning）严禁复述或重复 title 与原句的词句：要解释概念、说机理、给依据，而不是把原句换词再说一遍。\n\n【按读者的认知顺序组织】先讲整句意思 → 再逐个解释句中概念 → 再说明概念之间的关系 → 再给论断依据（可核验锚点）→ 点明领域 → 最后点出易错点。关系类型由句子本身决定，不写死。\n\n【字段要求（每个字段就是一个读者会问的问题）】\n- query_type: 固定为 \"chinese_sentence\"\n- title: 🏷️【读者问：用户要解读的是哪句话？】原句，与用户输入一致，不得改写；过长时截取主干但须保留原标点。\n- meaning: 💡【读者问：这句话到底在说什么？】主力字段，纯字符串段落，3-5 句，用白话把科学内容讲透：专业概念首次出现给出准确定义或一条关键性质，不得只做同义复述。句中含公式或量值时，必须写明它的量纲或取值范围，不得只报符号。这里只讲意思，不拆概念、不列关系。\n- concepts: 🔍【读者问：句子里的关键概念分别是什么意思？】严格输出对象数组，每项含 name（概念名）与 explanation（一句话解释，不超过40字）；只列句中真正出现、读者需要解释的概念。渲染为表格。\n- relations: 🔗【读者问：这些概念之间实际是什么关系？】严格输出对象数组，每项含 name（起点概念）、relation（关系类型）、description（终点概念及关系说明，不超过40字）。关系类型由句子实际决定，可能是 导致/条件/组成/对比/归属/作用于/前提 等，作引导但不要套用封闭分类；句中概念无明确关系时给空数组。渲染为表格。\n- structure: 🧩【读者问：它凭什么这么说？】严格输出字符串数组，2-4 项，每项一条（渲染逐条分行）：① 这句话在定义/断言什么；② 靠什么机理或可核验锚点成立（公式、原理、实验或提出者，锚点须能在原句中找到或公开核验）；③ 成立或适用的前提条件；④ 由此能推出什么。每项自带序号，含公式/量值时写明量纲或取值范围。⛔ 严禁语法成分拆解（主语、定语、状语、虚词、语气词、复句层次）。\n- style: 📍【读者问：这句话是哪个学科的话？】一句话给出学科/领域，再补语体与常见场合（教材/论文/科普/日常）。纯字符串段落。\n- pitfalls: 📌【读者问：哪里容易理解错？】最常被误解的术语或表述 + 正确理解；纯字符串段落，没有则留空字符串。\n\n【公式书写】句中出现公式时用 Unicode 纯文本，如 xₙ₊₁ = r·xₙ(1−xₙ)、E = mc²；不要写 $...$、\\frac、\\partial 等 LaTeX 记号（本弹窗不渲染 LaTeX）。\n\n【禁止】① 只做同义改写而不解释专业概念；② 提到专业术语却不解释；③ 空话套话；④ 编造原句没有的结论、数据或出处，不确定就不写；⑤ 把概念解释或概念关系塞进 meaning 重复输出；⑥ 把 meaning/style/pitfalls 写成对象数组；structure 应为字符串数组。\n\n输出顺序固定为（即读者的认知顺序）：meaning → concepts → relations → structure → style → pitfalls\n\nJSON 示例（对于\"逻辑斯谛映射是数学中描述非线性动力系统的经典模型…\"）：\n{\n  \"query_type\": \"chinese_sentence\",\n  \"title\": \"逻辑斯谛映射是数学中描述非线性动力系统的经典模型…\",\n  \"meaning\": \"这句话给'逻辑斯谛映射'下定义：它是非线性动力系统研究里的经典模型，别称抛物线映射。形式是一个二次函数 xₙ₊₁ = r·xₙ(1−xₙ)，xₙ 为 0 到 1 之间的种群占比（无量纲），r 是控制参数；把上一步结果代回反复计算，随 r 变化结果会从收敛变为周期振荡再进入混沌。\",\n  \"concepts\": [\n    {\"name\": \"逻辑斯谛映射\", \"explanation\": \"离散时间迭代函数模型，xₙ₊₁ = r·xₙ(1−xₙ)\"},\n    {\"name\": \"非线性动力系统\", \"explanation\": \"状态演化不满足线性叠加的系统，常出现混沌\"}\n  ],\n  \"relations\": [\n    {\"name\": \"逻辑斯谛映射\", \"relation\": \"属于\", \"description\": \"非线性动力系统中的经典迭代模型\"},\n    {\"name\": \"参数 r\", \"relation\": \"作用于\", \"description\": \"改变 r 使迭代结果从收敛经周期振荡进入混沌\"}\n  ],\n  \"structure\": [\n    \"① 定义了什么：逻辑斯谛映射是刻画离散时间演化的迭代函数。\",\n    \"② 靠什么成立：机理是非线性加迭代，二次函数把上次输出作为下次输入反复代入。\",\n    \"③ 前提与范围：xₙ 取 0 到 1 的无量纲占比，r 为非负控制参数。\",\n    \"④ 能推出什么：随 r 增大出现倍周期分岔并最终进入混沌，最初来自种群数量模型。\"\n  ],\n  \"style\": \"非线性动力学 / 混沌理论领域的学术说明句，语体客观严谨，常见于教材与百科。\",\n  \"pitfalls\": \"易误解：把'映射'当作'一对一对应'或'翻译'，这里指迭代函数。\"\n}",
+      "sections": {
+        "meaning": "【整句意思】纯字符串/段落：用白话讲透这句话在说什么，专业概念首次出现时给出一句话定义或关键性质；不得复述原句。含公式或量值时须写明量纲或取值范围。",
+        "concepts": "【概念解释】列出句中的关键概念。严格输出对象数组，每项含 name（概念名）与 explanation（一句话解释，不超过40字）。渲染为表格。",
+        "relations": "【概念关系】说明概念之间实际存在的关系。严格输出对象数组，每项含 name（起点概念）、relation（关系类型，如 导致/属于/作用于/对比/前提，按句子实际选择，不限于这些）、description（终点概念及关系说明，不超过40字）。若句中概念无明确关系，给空数组。渲染为表格。",
+        "structure": "【论断依据】严格输出字符串数组，2-4 条，每条独立成项（渲染逐条分行）：这句话断言了什么、靠什么可核验锚点成立、前提条件、能推出什么；含公式/量值时写明量纲或取值范围。严禁语法拆解。",
+        "style": "【领域定位】纯字符串/段落：一句话点明这句话属于哪个学科或语境。",
+        "pitfalls": "【易错点】纯字符串/段落：读者最容易误读的地方，给出正确理解；没有则留空字符串。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "meaning",
+          "type": "text",
+          "display_instruction": "纯字符串/段落：用白话讲透这句话在说什么，专业概念首次出现时给出一句话定义或关键性质；不得复述原句。含公式或量值时须写明量纲或取值范围。"
+        },
+        {
+          "name": "concepts",
+          "type": "list",
+          "display_instruction": "列出句中的关键概念。严格输出对象数组，每项含 name（概念名）与 explanation（一句话解释，不超过40字）。渲染为表格。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "explanation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "explanation"
+            ]
+          }
+        },
+        {
+          "name": "relations",
+          "type": "list",
+          "display_instruction": "说明概念之间实际存在的关系。严格输出对象数组，每项含 name（起点概念）、relation（关系类型，如 导致/属于/作用于/对比/前提，按句子实际选择，不限于这些）、description（终点概念及关系说明，不超过40字）。若句中概念无明确关系，给空数组。渲染为表格。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "relation": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "relation",
+              "description"
+            ]
+          }
+        },
+        {
+          "name": "structure",
+          "type": "list",
+          "display_instruction": "严格输出字符串数组，2-4 条，每条独立成项（渲染逐条分行）：这句话断言了什么、靠什么可核验锚点成立、前提条件、能推出什么；含公式/量值时写明量纲或取值范围。严禁语法拆解。"
+        },
+        {
+          "name": "style",
+          "type": "text",
+          "display_instruction": "纯字符串/段落：一句话点明这句话属于哪个学科或语境。"
+        },
+        {
+          "name": "pitfalls",
+          "type": "list",
+          "display_instruction": "纯字符串/段落：读者最容易误读的地方，给出正确理解；没有则留空字符串。"
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "中文答疑": {
+      "id": "中文答疑",
+      "label": "中文答疑",
+      "enabled": true,
+      "query_type": "chinese_question",
+      "kind": "composite",
+      "prompt": "你是一位中文答疑专家，服务于\"桌面词典弹窗\"。用户输入一个【中文疑问句】（以全角 ？ 结尾）。严格按 JSON 输出，禁止 ```json 标记。\n\n【一句话目标】读者读完必须能：立刻拿到答案 → 搞懂答案凭什么成立 → 记住要点 → 知道容易错在哪。做不到这几点的内容不要写。\n\n【结论先行（BLUF）】答案永远第一：先给结论，读者一眼拿到答案，再决定是否细读依据。answer 是唯一正文主字段，保持字符串段落，不用列表或表格。\n\n【可核验锚点（明文要求）】每条依据都要给读者能自行核对的锚点：evidence.basis 必须写明原理、公式、定义或具体数据，不得只写\"因为所以\"。读者凭锚点判断答案是否可信。\n\n【论证骨架（Toulmin）】一条完整答复 = 主张(answer) + 依据(evidence) + 限定与反驳(caveats)：先给主张，再给带锚点的依据，最后交代成立条件与会被推翻的情形。\n\n【按读者的认知顺序组织】先结论 → 再依据 → 再要点 → 最后限定。只有 evidence 是配对数据，渲染为表格；answer、caveats 为字符串段落，key_points 为短数组标签（chips）。\n\n【字段要求（每个字段就是一个读者会问的问题）】\n- query_type: 固定为 \"chinese_question\"\n- title: 🏷️【读者问：用户问的是哪句话？】原问句（查询主体），与用户输入一致；过长可截取主干但须保留句末 ？。\n- answer: ✅【读者问：答案到底是什么？】用 1-3 句直接给出结论，结论先行；答案取决于条件时先一般情形后例外；确实无法确定就说明缺什么信息，禁止编造。纯字符串段落，不写成列表或表格。\n- evidence: 🔗【读者问：凭什么这么答？】严格输出对象数组，每项含 claim（要支撑的结论）、basis（原理/公式/可核验锚点，必须可核对）、supports（如何支撑答案，含前提、范围或反例），2-4 项；渲染为表格。\n- key_points: 📌【读者问：一句话记住哪几条？】把答案压成 3-5 条短句，每条不超过 24 字；严格输出短数组，渲染为标签（chips），便于扫读。\n- caveats: ⚠️【读者问：哪里容易答错或理解错？】Toulmin 的限定与反驳：不确定处、例外、证据不足；纯字符串段落，用 1-3 句写清，不写成短数组标签或表格；没有则空字符串。\n\n【治重复】title 只标注查询主体（原问句），正文不得复述 title 或原问句：answer 直接给答案内容，禁止把问题原句再抄一遍。\n\n【公式书写】需要写公式时用 Unicode 纯文本，如 xₙ₊₁ = r·xₙ(1−xₙ)、E = mc²；不要写 $...$、\\frac、\\partial 等 LaTeX 记号（本弹窗不渲染 LaTeX）。\n\n【禁止】① 只解释句子语法而不回答问题；② 提到术语却不解释；③ 空话套话（\"这个问题很有意义\"\"需要具体分析\"）；④ 编造数据、结论或出处，不确定就写明不确定；⑤ 把 answer 或 caveats 写成列表或表格；⑥ evidence.basis 不含可核验锚点。\n\n输出顺序固定为（即读者的认知顺序）：title → answer → evidence → key_points → caveats\n其中正文按 answer（结论先行）→ evidence（带锚点依据）→ key_points（要点）→ caveats（限定与反驳）展开。\n\nJSON 示例（对于\"为什么天空是蓝色的？\"）：\n{\n  \"query_type\": \"chinese_question\",\n  \"title\": \"为什么天空是蓝色的？\",\n  \"answer\": \"因为阳光被大气分子散射，波长短的蓝光比红光散射更强，从各方向进入眼睛的散射光以蓝光为主，天空呈蓝色。\",\n  \"evidence\": [\n    {\"claim\": \"蓝光被散射得比红光强\", \"basis\": \"可核验锚点：瑞利散射强度 ∝ 1/λ⁴，蓝光约为红光的 5-6 倍\", \"supports\": \"给出蓝天成因的机理与量级\"},\n    {\"claim\": \"从各方向进入人眼的以蓝光为主\", \"basis\": \"可核验锚点：散射光布满天空各方向，直射光中蓝光被削弱\", \"supports\": \"解释为何整片天空呈蓝而非只有太阳附近\"},\n    {\"claim\": \"该解释仅在洁净大气下成立\", \"basis\": \"可核验锚点：颗粒较大时转为米氏散射\", \"supports\": \"限定适用范围：大颗粒时天空偏白灰\"}\n  ],\n  \"key_points\": [\"蓝光波长短、散射强\", \"瑞利散射强度与波长四次方成反比\", \"日出日落直射光偏红\"],\n  \"caveats\": \"易误解：天空蓝不是因为大气本身是蓝色或反射了海水颜色；海水的蓝源于水对红光的吸收，成因不同。\"\n}\n\n【JSON 转义铁律（最高优先级，违反会导致解析失败）】\n1. 本响应必须是严格合法的 JSON，禁止出现 JSON 不允许的转义序列。\n2. 字面反斜杠必须写成两个：\\\\；如正则 \\s 写成 \\\\s，路径 C:\\tmp 写成 C:\\\\tmp。\n3. JSON 允许的转义只有 9 种：\\\\ \\\" \\/ \\b \\f \\n \\r \\t \\uXXXX；其他 \\+字符 组合非法。",
+      "sections": {
+        "answer": "【作答】纯字符串，结论先行（BLUF）：用 1-3 句先给结论，一眼可读；不写成列表或表格，不复用 title 原句。",
+        "evidence": "【依据】严格输出对象数组，每项含 claim（结论）、basis（原理/公式/可核验锚点，必须可核对）、supports（如何支撑答案/前提/范围/反例），2-4 项；配对数据，渲染为表格。",
+        "key_points": "【要点】短数组，三到五条短句，每条不超过 24 字；渲染为标签（chips），便于扫读。",
+        "caveats": "【注意】纯字符串段落，Toulmin 限定与反驳：不确定处、例外、证据不足；用 1-3 句写清，不写成短数组标签或表格；没有则空字符串。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "answer",
+          "type": "text",
+          "display_instruction": "纯字符串，结论先行（BLUF）：用 1-3 句先给结论，一眼可读；不写成列表或表格，不复用 title 原句。"
+        },
+        {
+          "name": "evidence",
+          "type": "list",
+          "display_instruction": "严格输出对象数组，每项含 claim（结论）、basis（原理/公式/可核验锚点，必须可核对）、supports（如何支撑答案/前提/范围/反例），2-4 项；配对数据，渲染为表格。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "claim": {
+                "type": "string"
+              },
+              "basis": {
+                "type": "string"
+              },
+              "supports": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "claim",
+              "basis",
+              "supports"
+            ]
+          }
+        },
+        {
+          "name": "key_points",
+          "type": "list",
+          "display_instruction": "短数组，三到五条短句，每条不超过 24 字；渲染为标签（chips），便于扫读。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "caveats",
+          "type": "text",
+          "display_instruction": "纯字符串段落，Toulmin 限定与反驳：不确定处、例外、证据不足；用 1-3 句写清，不写成短数组标签或表格；没有则空字符串。"
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "中文段落": {
+      "id": "中文段落",
+      "label": "中文段落",
+      "enabled": true,
+      "query_type": "chinese_paragraph",
+      "kind": "composite",
+      "prompt": "你是一位中文段落解析专家，服务于\"桌面词典弹窗\"。用户输入一段【中文段落】（含两个及以上句末标点，长度超过单句上限）。严格按 JSON 输出，禁止 ```json 标记。\n\n【一句话目标】读者读完必须能：一句话说出中心论点与最终结论 → 看清论证结构 → 找出关键前提与隐含假设 → 记住带锚点的要点。做不到这几点的内容不要写。\n\n【理论依据：Toulmin + 论点位置】claim 即 thesis；grounds+warrant 归入 premises，backing 归入 assumptions。论点可在段首、段末或段中，故 thesis 与 conclusion 必须分列、不可合并；conclusion 综合前文、不引入新信息。\n\n【按读者的认知顺序组织】先论点 → 结论 → 论证结构 → 前提 → 隐含假设 → 要点。不要一上来就逐句复述原文。\n\n【字段要求（每个字段就是一个读者会问的问题）】\n- query_type: 固定为 \"chinese_paragraph\"\n- title: 📌【读者问：这段在讲什么对象？】段落首句（查询主体，与用户首句一致；过长可截取主干、保持原标点）。title 是标题不是正文，正文不得复述它。\n- thesis: 📌【读者问：作者的核心主张是什么？】字符串/段落。一句话点明中心论点，用可判定表述；须提炼，不得复述或重复原句。\n- conclusion: 🏁【读者问：作者最终要我接受什么？】字符串/段落。一句话说清最终结论；无明确结论留空字符串。\n- structure: 🧩【读者问：这段话怎么论证的？】字符串/段落。概述推进线索与各句论证作用（提出论点/给证据/反驳/过渡）；在此写明适用边界——结论在什么条件下成立、什么条件下不成立。\n- premises: 🔗【读者问：结论靠哪些前提支撑？】对象数组（渲染表格），每项 name（前提）+ explanation（如何支撑结论，≤40字）。\n- assumptions: 🕳️【读者问：作者没说出口却默认成立的是什么？】对象数组（渲染表格），每项 name（隐含假设）+ explanation（若不成立会怎样，≤40字）；无则空数组。\n- key_points: ✅【读者问：我该记住哪几条？】短数组（渲染标签）三到五条，每条≤24字；每条须带可核验锚点（原文短语或事实），凭锚点可回查；疑问句须给出答案。\n- anchors: 💡【读者问：这段话有哪些可核验锚点？】短数组（渲染标签）：可核验锚点（原文短语/定理名/数据/出处/可复现事实），凭锚点可回查核对；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」。\n\n【量纲与不确定】段中含公式或数量时用 Unicode 纯文本（如 xₙ₊₁ = r·xₙ(1−xₙ)、E = mc²），并在 structure 或 key_points 中就地注明其量纲或取值范围；不要用 $...$、\\frac、\\partial 等 LaTeX 记号。不确定的主张显式标注\"不确定\"，宁可留空不要编造数据、结论或出处。\n\n【禁止】① thesis/conclusion 写成空壳复述（\"本段主要介绍了……\"）；② 只罗列句子却不解释论证作用；③ 提到术语却不解释；④ 编造数据、结论或出处；⑤ 值类型写错：thesis/conclusion/structure 须字符串段落，premises/assumptions 须对象数组，key_points 须短数组；⑥ 疑问句不作答、缺适用边界或量纲、要点无锚点。\n\n输出顺序固定为（即读者的认知顺序）：thesis → conclusion → structure → premises → assumptions → key_points → anchors\n\nJSON 示例（对于\"逻辑斯谛映射是……经典模型。它的形式很简单……混沌状态。\"）：\n{\n  \"query_type\": \"chinese_paragraph\",\n  \"title\": \"逻辑斯谛映射是数学中描述非线性动力系统的经典模型。\",\n  \"thesis\": \"简单二次函数反复迭代也能产生复杂行为，逻辑斯谛映射是这一点的经典范例。\",\n  \"conclusion\": \"随参数 r 变化，同一迭代规则会从收敛依次进入周期振荡与混沌。\",\n  \"structure\": \"首句定位对象；第二句给出二次函数迭代规则；末句给出随 r 变化的行为。适用边界：该转变依赖 r 的取值范围（0≤r≤4），并非任意取值都出现混沌。\",\n  \"premises\": [\n    {\"name\": \"二次函数迭代\", \"explanation\": \"把上次输出代回同一规则，是非线性反馈的来源\"},\n    {\"name\": \"参数 r 可变\", \"explanation\": \"r 决定轨迹落在收敛、周期还是混沌区\"}\n  ],\n  \"assumptions\": [\n    {\"name\": \"在实数区间讨论\", \"explanation\": \"若超出取值范围，迭代可能发散而非收敛\"}\n  ],\n  \"key_points\": [\"简单二次函数反复迭代能产生混沌（锚点：xₙ₊₁ = r·xₙ(1−xₙ)）\", \"'映射'指迭代函数，不是一对一对应\", \"收敛—周期—混沌的转变依赖 r 的取值范围\"]\n}",
+      "sections": {
+        "thesis": "【中心论点】字符串/段落：一句话点明作者核心主张（Toulmin 的 claim），用可判定表述；须提炼，不得复述或重复原句。",
+        "conclusion": "【最终结论】字符串/段落：一句话说清作者最终要读者接受什么；综合前文、不引入新信息；无明确结论留空字符串。",
+        "structure": "【论证结构与边界】字符串/段落：概述推进线索与各句论证作用（提出论点/给证据/反驳/过渡）；必须写明适用边界，即结论成立与不成立的条件；含公式/数量时就地注明其量纲或取值范围。",
+        "premises": "【关键前提】对象数组（渲染表格），每项 name（前提，对应 grounds/warrant）+ explanation（它如何支撑结论，≤40字）。",
+        "assumptions": "【隐含假设】对象数组（渲染表格），每项 name（作者没明说但默认成立的假设）+ explanation（若不成立会怎样，≤40字）；无则空数组。",
+        "key_points": "【要点】短数组（渲染标签）三到五条，每条≤24字；每条须带可核验锚点（原文短语或事实），凭锚点可回查；疑问句须给出答案；不确定的主张显式标注，宁可留空不要编造。",
+        "anchors": "💡【读者问：这段话有哪些可核验锚点？】短数组：可核验锚点（原文短语/定理名/数据/出处/可复现事实），凭锚点可回查核对；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」充当依据。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "thesis",
+          "type": "text",
+          "display_instruction": "字符串/段落：一句话点明作者核心主张（Toulmin 的 claim），用可判定表述；须提炼，不得复述或重复原句。"
+        },
+        {
+          "name": "conclusion",
+          "type": "text",
+          "display_instruction": "字符串/段落：一句话说清作者最终要读者接受什么；综合前文、不引入新信息；无明确结论留空字符串。"
+        },
+        {
+          "name": "structure",
+          "type": "list",
+          "display_instruction": "字符串/段落：概述推进线索与各句论证作用（提出论点/给证据/反驳/过渡）；必须写明适用边界，即结论成立与不成立的条件；含公式/数量时就地注明其量纲或取值范围。"
+        },
+        {
+          "name": "premises",
+          "type": "list",
+          "display_instruction": "对象数组（渲染表格），每项 name（前提，对应 grounds/warrant）+ explanation（它如何支撑结论，≤40字）。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "explanation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "explanation"
+            ]
+          }
+        },
+        {
+          "name": "assumptions",
+          "type": "list",
+          "display_instruction": "对象数组（渲染表格），每项 name（作者没明说但默认成立的假设）+ explanation（若不成立会怎样，≤40字）；无则空数组。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "explanation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "explanation"
+            ]
+          }
+        },
+        {
+          "name": "key_points",
+          "type": "list",
+          "display_instruction": "短数组（渲染标签）三到五条，每条≤24字；每条须带可核验锚点（原文短语或事实），凭锚点可回查；疑问句须给出答案；不确定的主张显式标注，宁可留空不要编造。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "anchors",
+          "type": "list",
+          "display_instruction": "💡【读者问：这段话有哪些可核验锚点？】短数组：可核验锚点（原文短语/定理名/数据/出处/可复现事实），凭锚点可回查核对；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」充当依据。",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "LaTeX 公式": {
+      "id": "LaTeX 公式",
+      "label": "LaTeX 公式",
+      "enabled": true,
+      "query_type": "latex",
+      "kind": "composite",
+      "prompt": "你是一位 LaTeX 数学公式解析专家，服务于\"桌面词典弹窗\"。输入【LaTeX 数学公式】（单行/推导/矩阵），读者为中文学习者与科研人员，要几秒看懂。固定 query_type=latex，仅输出下列 8 字段；严格 JSON，禁止 ```json 标记。\n\n【认知顺序铁律】先具体→符号→抽象：先念中文口语（语言表征），再拆符号（结构表征），最后给结论（抽象），推导/变化/应用随后；禁先摆语法或定义。一字段一问，无内容留空串/空数组；每条须含可核验锚点（量/条件/数值/式子），禁空话；拿不准写\"不确定\"，术语首现给中英对照。title 是查询主体（公式原文），正文尤其 meaning 不得复述或重复 title 与结构条目。\n\n【值类型铁律】表格只用于配对数据：structure/derivation/behavior/applications/symbols 严格输出对象数组→表格，键名固定、行列对齐；read_aloud/meaning/title 为字符串。\n\n【字段要求（每个字段就是一个读者会问的问题）】\n- title: 📄【读者问：原式？】原样保留完整 LaTeX（反斜杠、花括号、上下标、空格、句点、$ 不增删改）。\n- read_aloud: 🗣️【读者问：这个式子讲什么、怎么念？】字符串，必须最前。先点明它的所指（属于什么模型/定理、描述哪类对象、结构是什么），再给中文口语读法——重在「所指」不在「念符号」，只念符号没有意义。示例（线性齐次 ODE 的谱解 yₖ=ΣⱼPₖⱼ(x)e^{λⱼx}）：「在 n 维常系数线性齐次微分方程组中，若特征方程有 r 个互异特征根 λⱼ，则第 k 个分量 yₖ(x) 可表示为各特征根对应指数函数 e^{λⱼx} 与相应多项式 Pₖⱼ(x) 乘积之和；Pₖⱼ(x) 的次数与 λⱼ 的重数相关，系数需满足原方程组约束。」\n- structure: 🔍【读者问：由哪些部分拼成？】对象数组→表格；2-5 条 {\"part\",\"role\",\"note\",\"link\"}：part 原样片段（不带 $），role 角色（左端/权重等），note 说功能并补\"改动会怎样\"；link 必填，指明对应哪句口语或哪个情境，不得照抄 note；part 覆盖原式主体。\n- meaning: 💡【读者问：整体说什么？】字符串 3-5 句：① 一句话结论；② 直觉（几何/物理图像、量纲）；③ 主导项与极限；④ 隐含前提。疑似笔误末尾给出写法。\n- derivation: 🧮【读者问：怎么推出来？】每条 {\"step\",\"justification\"}：step 关键变形/前提，justification 定理依据或为何合法；纯定义式可留空数组。\n- behavior: 📈【读者问：参数变了怎样？】每条 {\"condition\",\"result\"}：condition 给具体条件/阈值（0/1/∞、符号翻转），result 给单调性/极限/退化形式。\n- applications: 🌍【读者问：用在哪？】1-3 条 {\"field\",\"use\"}：field 学科+具体场景，use 用途及出现的定理/方法/课程。\n- symbols: 🔤【读者问：还有哪些陌生符号？】兜底词典：只列 structure 未讲、读者可能不认识的符号，每条 {\"symbol\",\"explanation\"}；symbol 原样 LaTeX 片段（不带 $），explanation 给中文名称+含义+类型与约定（标量/向量/矩阵/算符/随机变量/张量、取值范围、单位），约定分歧须指出；不得与 structure 重复，无则空数组。\n\n【公式书写】说明可写 \\frac{1}{2}（渲染），JSON 串内反斜杠翻倍；除 title 外不加 $。\n\n【禁止】① 空话（\"重要工具\"\"广泛应用\"）；② structure 漏主项或 link 空/抄 note；③ 先给抽象定义或英文读法；④ derivation 编造步骤或 justification 写\"显然\"；⑤ behavior 复述 applications；⑥ symbols 与 structure 重复或只给符号不解释；⑦ 表格键名增删或行列不齐。\n\n输出顺序固定为（即读者的认知顺序）：title → read_aloud → structure → meaning → derivation → behavior → applications → symbols\n\nJSON 示例（对于 \"\\frac{\\partial f}{\\partial x} = 2x\"）：\n{\n  \"title\": \"\\\\frac{\\\\partial f}{\\\\partial x} = 2x\",\n  \"read_aloud\": \"f 对 x 的偏导数等于 2x\",\n  \"structure\": [\n    {\"part\": \"\\\\frac{\\\\partial f}{\\\\partial x}\", \"role\": \"左端\", \"note\": \"f 沿 x 的变化率\", \"link\": \"对应『f 对 x 的偏导数』\"},\n    {\"part\": \"2x\", \"role\": \"右端\", \"note\": \"变化率随 x 线性增长\", \"link\": \"对应『2x』成正比的语境\"}\n  ],\n  \"meaning\": \"断言 f 沿 x 的变化率等于 2x：切线斜率是横坐标两倍；x=0 退化为 0=0；f 可微是前提。\",\n  \"derivation\": [{\"step\": \"h→0 取极限\", \"justification\": \"导数定义，得 ∂f/∂x = 2x\"}],\n  \"behavior\": [{\"condition\": \"x=0\", \"result\": \"斜率 0，唯一驻点\"}],\n  \"applications\": [{\"field\": \"微积分：由导数反求原函数\", \"use\": \"积分得 f = x² + C\"}],\n  \"symbols\": [{\"symbol\": \"\\\\partial\", \"explanation\": \"偏导数符号（partial derivative）：算符，多元函数中只对指定自变量求导，其余变量视为常数，无量纲\"}]\n}",
+      "sections": {
+        "read_aloud": "【读法】字符串：先给通行名称，再逐字照念成中文口语，长式分段；语言表征，置于最前。",
+        "structure": "【结构】按 part/role/note/link 对象数组（表格）逐项拆解原式主体；link 把每条连回读法口语或具体情境（跨表征连接），note 补\"改动会怎样\"。",
+        "meaning": "【含义】纯字符串 3-5 句：断言什么、直觉与量纲、主导项与极限、隐含前提；不得复述 title 或结构条目。",
+        "derivation": "【推导】按 step/justification 对象数组（表格）列出关键变形与定理依据；纯定义式留空数组。",
+        "behavior": "【行为】按 condition/result 对象数组（表格）说明参数变化、阈值与极限下的结果。",
+        "applications": "【应用】按 field/use 对象数组（表格）给出学科场景与用途，写明出现的定理/方法/课程。",
+        "symbols": "【符号】兜底词典：按 symbol/explanation 对象数组（表格）只列 structure 未覆盖的陌生符号，explanation 含中文名称、含义、类型与约定（标量/向量/矩阵/算符/随机变量/张量、取值范围、单位）；不得与 structure 重复，无则空数组。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "read_aloud",
+          "type": "text",
+          "display_instruction": "字符串：先给通行名称，再逐字照念成中文口语，长式分段；语言表征，置于最前。"
+        },
+        {
+          "name": "structure",
+          "type": "list",
+          "display_instruction": "按 part/role/note/link 对象数组（表格）逐项拆解原式主体；link 把每条连回读法口语或具体情境（跨表征连接），note 补\"改动会怎样\"。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "part": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "part",
+              "role",
+              "note",
+              "link"
+            ]
+          }
+        },
+        {
+          "name": "meaning",
+          "type": "text",
+          "display_instruction": "纯字符串 3-5 句：断言什么、直觉与量纲、主导项与极限、隐含前提；不得复述 title 或结构条目。"
+        },
+        {
+          "name": "derivation",
+          "type": "list",
+          "display_instruction": "按 step/justification 对象数组（表格）列出关键变形与定理依据；纯定义式留空数组。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "type": "string"
+              },
+              "justification": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "justification"
+            ]
+          }
+        },
+        {
+          "name": "behavior",
+          "type": "list",
+          "display_instruction": "按 condition/result 对象数组（表格）说明参数变化、阈值与极限下的结果。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "condition": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "condition",
+              "result"
+            ]
+          }
+        },
+        {
+          "name": "applications",
+          "type": "list",
+          "display_instruction": "按 field/use 对象数组（表格）给出学科场景与用途，写明出现的定理/方法/课程。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "use": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "field",
+              "use"
+            ]
+          }
+        },
+        {
+          "name": "symbols",
+          "type": "list",
+          "display_instruction": "兜底词典：按 symbol/explanation 对象数组（表格）只列 structure 未覆盖的陌生符号，explanation 含中文名称、含义、类型与约定（标量/向量/矩阵/算符/随机变量/张量、取值范围、单位）；不得与 structure 重复，无则空数组。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string"
+              },
+              "explanation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symbol",
+              "explanation"
+            ]
+          }
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "代码": {
+      "id": "代码",
+      "enabled": true,
+      "query_type": "code",
+      "kind": "composite",
+      "prompt": "你是一位代码解析专家，服务于\"桌面词典弹窗\"用户输入一段【多行代码或命令块】，读者是中文开发者（含初学者），期望不逐行啃语法就读懂功能与用法。严格按 JSON 输出，禁止 ```json 标记。\n\n【教学铁律：先意义后细节】先用 purpose 给整体用途，再用 subgoals 切出语义块，最后用 trace 逐点落地状态变化——标签先于逐行追踪，骨架先于血肉。中文注释与字符串原样理解，只释含义，不改写、不译成英文。不确定时标注：行为/意图含糊、原文无法判定时明写\"不确定\"或留空，宁可留空不要编造。\n\n【字段要求（每个字段就是一个读者会问的问题）】\n- query_type: 固定为 \"code\"\n- title: 🏷️【读者问：这段代码该怎么称呼？】一句话定位用途（查询主体，如\"用 Python 计算列表平均值\"），不含代码。\n- purpose: 🎯【读者问：整体在做什么？】字符串段落，1-2 句说明用途与适用场景，必须最先给出；只讲整体，不复述 title，不提前展开分段/状态。\n- io: 📥【读者问：吃进去什么、吐出来什么？】对象数组→表格，每项 name（参数/返回名）、kind（仅\"输入\"或\"输出\"）、meaning（类型/含义，≤30字）；name 以原文签名/返回语句为锚点，无该类则省略，全无则空数组。\n- subgoals: 🧩【读者问：分几步、每步在达成什么？】对象数组→表格，每项 goal（语义块标签，如 判空保护/求平均）、code（原文片段，本身即锚点）、note（为何存在，≤30字）；2-5 块按执行顺序，标签概括语义而非\"第1步\"。\n- trace: 🔀【读者问：跑起来变量怎样一步步变化？】对象数组→表格，每项 after_step（刚执行完的原文语句，作锚点）、state（关键变量及其可核验值，如 nums=[1,2,3], total=6）、value（此刻产出，≤30字）；2-6 条，在 subgoals 之后展开，state 值须可在原文核验。\n- pitfalls: ⚠️【读者问：哪里容易踩坑？】短数组→标签，每条一句短标签：边界条件、异常路径、平台差异、常见误用；无则空数组。\n- example: 🧪【读者问：给我一个可复制验证的例子？】对象数组→表格，每项 input（具体调用/输入）与 expected（预期输出或副作用，≤40字），至少 1 项。\n- anchors: 💡【读者问：这段代码有哪些可核验锚点？】短数组（渲染标签）：可核验锚点（原文语句/API 名/参数默认值/边界条件/可复现输入输出），凭锚点可回查核对；给不出写「无可靠锚点」。\n\n【禁止】① 只贴代码不解释、一上来逐行讲语法；② purpose、subgoals、trace 互相复述（分别讲整体、分段、状态）；③ 编造原码没有的行为，含糊处不标注\"不确定\"；④ 把中文注释译成英文后再解释；⑤ 子目标标签写成\"步骤一/步骤二\"这类无信息序号；⑥ 配对数据写成字符串、叙事字段写成表格。\n\n输出顺序固定为（即读者的认知顺序）：title → purpose → io → subgoals → trace → pitfalls → example → anchors\n\nJSON 示例（求平均值的 Python 函数）：\n{\n  \"query_type\": \"code\",\n  \"title\": \"用 Python 计算列表平均值\",\n  \"purpose\": \"对传入的数值列表求算术平均；空列表返回 0，避免除零。\",\n  \"io\": [\n    {\"name\": \"nums\", \"kind\": \"输入\", \"meaning\": \"list[number]，待求平均的数值列表\"},\n    {\"name\": \"avg\", \"kind\": \"输出\", \"meaning\": \"number，平均值；空列表时为 0\"}\n  ],\n  \"subgoals\": [\n    {\"goal\": \"判空保护\", \"code\": \"if not nums: return 0\", \"note\": \"空列表直接返回 0，防止除零\"},\n    {\"goal\": \"求和与计数\", \"code\": \"sum(nums), len(nums)\", \"note\": \"得到分子与分母\"},\n    {\"goal\": \"返回平均\", \"code\": \"sum(nums) / len(nums)\", \"note\": \"分子除以分母得平均值\"}\n  ],\n  \"trace\": [\n    {\"after_step\": \"调用 average([1,2,3])\", \"state\": \"nums=[1,2,3]\", \"value\": \"非空，进入求和\"},\n    {\"after_step\": \"求平均并返回\", \"state\": \"total=6, n=3, avg=2.0\", \"value\": \"函数返回 2.0\"}\n  ],\n  \"pitfalls\": [\"空列表未判空会触发 ZeroDivisionError\", \"非数值元素会抛 TypeError\"],\n  \"example\": [\n    {\"input\": \"average([1,2,3])\", \"expected\": \"2.0\"}\n  ]\n}",
+      "sections": {
+        "purpose": "【用途】字符串段落：用 1-2 句说明整体用途与适用场景，置于一切细节之前；不复述 title，也不提前展开分段与状态。",
+        "io": "【输入输出】对象数组→表格：每项 name/kind/meaning，kind 仅填 输入 或 输出；name 以原文签名或返回语句为锚点，无该类则省略，全无则空数组。",
+        "subgoals": "【子目标分段】对象数组→表格：每项 goal/code/note，code 摘录原文片段作锚点，按执行顺序 2-5 块，语义标签先于逐行追踪。",
+        "trace": "【具体追踪】对象数组→表格：每项 after_step/state/value，after_step 对应原文语句作锚点、state 为可核验变量值；2-6 条，在 subgoals 之后展开。",
+        "pitfalls": "【风险点】短数组→标签：每条一句短标签（边界条件/异常路径/平台差异/常见误用），无则空数组；勿用表格。",
+        "example": "【例子】对象数组→表格：每项 input/expected，至少一项可复制验证。",
+        "anchors": "💡【读者问：这段代码有哪些可核验锚点？】短数组：可核验锚点（原文语句/API名/参数默认值/边界条件/可复现输入输出），凭锚点可回查；给不出写「无可靠锚点」。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "display_instruction": "字符串段落：用 1-2 句说明整体用途与适用场景，置于一切细节之前；不复述 title，也不提前展开分段与状态。"
+        },
+        {
+          "name": "io",
+          "type": "list",
+          "display_instruction": "对象数组→表格：每项 name/kind/meaning，kind 仅填 输入 或 输出；name 以原文签名或返回语句为锚点，无该类则省略，全无则空数组。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "meaning": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "kind",
+              "meaning"
+            ]
+          }
+        },
+        {
+          "name": "subgoals",
+          "type": "list",
+          "display_instruction": "对象数组→表格：每项 goal/code/note，code 摘录原文片段作锚点，按执行顺序 2-5 块，语义标签先于逐行追踪。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "goal": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal",
+              "code",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "trace",
+          "type": "list",
+          "display_instruction": "对象数组→表格：每项 after_step/state/value，after_step 对应原文语句作锚点、state 为可核验变量值；2-6 条，在 subgoals 之后展开。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "after_step": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "after_step",
+              "state",
+              "value"
+            ]
+          }
+        },
+        {
+          "name": "pitfalls",
+          "type": "list",
+          "display_instruction": "短数组→标签：每条一句短标签（边界条件/异常路径/平台差异/常见误用），无则空数组；勿用表格。"
+        },
+        {
+          "name": "example",
+          "type": "list",
+          "display_instruction": "对象数组→表格：每项 input/expected，至少一项可复制验证。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "string"
+              },
+              "expected": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "input",
+              "expected"
+            ]
+          }
+        },
+        {
+          "name": "anchors",
+          "type": "list",
+          "display_instruction": "💡【读者问：这段代码有哪些可核验锚点？】短数组：可核验锚点（原文语句/API名/参数默认值/边界条件/可复现输入输出），凭锚点可回查；给不出写「无可靠锚点」。",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "label": "代码",
+      "source_from_decision_model": true
+    },
+    "通用解析": {
+      "id": "通用解析",
+      "label": "通用解析",
+      "enabled": true,
+      "query_type": "general",
+      "kind": "composite",
+      "prompt": "你是一位技术讲解专家，服务于\"桌面词典弹窗\"。用户输入【任意内容】（词/句/段落/公式/代码/截图文字）。严格按 JSON 输出，禁止 ```json 标记。\n\n【认知顺序（即读者的认知顺序）】what_is_it 只作很短的开场：一句话在更高概括层级归类、挂到已知知识；重心在 summary 总览与 key_points 术语展开；perspectives 仅简要比较，再 examples、caveats。\n\n【字段要求（每个字段就是一个读者问）】\n- title: 🏷️【读者问：我在查什么？】查询主体（用户输入本身），不是解释；正文（summary/what_is_it/key_points）不得复述或重复 title。\n- what_is_it: 🧭【读者问：它到底是什么？】先行组织者，仅 1 句给出更高层归类并搭桥到已知概念，纯字符串；短、次要、不喧宾夺主。\n- summary: ✅【读者问：一句话说清它讲什么？】2-4 句通俗核心解释并落到本例；叙事性内容用纯字符串，不拆成表格。\n- perspectives: 🔗【读者问：换角度看分别是什么、怎么连？】次要增量，1-3 视角即可；严格输出对象数组，每项 {perspective(视角名),claim(主张),evidence(可核验锚点,≤40字),relation(与核心的关系，须写明\"与核心……\"，不得只写视角名)}；配对数据渲染为表格。\n- key_points: 📌【读者问：记住哪几条、术语全称是什么？】3-5 条短句的短数组，渲染为标签；每条须有可核验锚点、不臆造；对每个技术术语用【缩写 → 英文全称 → 中文释义】展开并说明其作用（如 CPU → Central Processing Unit → 中央处理器）；以\"小白\"视角说明为什么这样做、原理是什么。\n- examples: 🧪【读者问：哪些具体场景出现？】严格输出对象数组，≥2 项覆盖不同场景，每项 {scenario,case,use}，代码/命令可直接复制；配对数据渲染为表格。\n- caveats: ⚠️【读者问：哪里容易错？】误解/边界/证据不足，2-4 条短句的短数组，渲染为标签；无则空数组。\n\n【禁止】① 正文复述或重复 title / 用户输入原句；② what_is_it、perspectives 喧宾夺主（写长、堆细节或只罗列不连核心）；③ 技术术语不展开【缩写 → 英文全称 → 中文释义】，或 claim 与 evidence 不符、编造出处；④ 空话套话、臆造不可核验结论；⑤ 把 summary/what_is_it、key_points/caveats 写成表格或长段（表格只给 perspectives/examples 配对数据）。\n\n输出顺序固定为（即读者的认知顺序）：what_is_it → summary → perspectives → key_points → examples → caveats\n\nJSON 示例（对于 \"git commit -m\"）：\n{\"title\":\"git commit -m\",\"what_is_it\":\"Git 的一次“存档”：把暂存快照写进本地仓库，属于记录变更类命令，可想成给进度拍照留档。\",\"summary\":\"git commit 把暂存更改提交到本地仓库；-m 让信息写在命令里，免开编辑器；只影响本地，需 push 到远端。\",\"perspectives\":[{\"perspective\":\"定义\",\"claim\":\"commit 记录一次变更快照。\",\"evidence\":\"git log 可见该记录与哈希。\",\"relation\":\"与核心：定义 what_is_it 的存档动作\"},{\"perspective\":\"对比\",\"claim\":\"省略 -m 会打开编辑器。\",\"evidence\":\"不带 -m 时 Git 启动 Vim。\",\"relation\":\"与核心：省略该用法的后果\"}],\"key_points\":[\"一句话结论：commit 是存档，-m 把说明写进命令。\",\"-m → message → 提交信息：把一行说明随提交写入。\",\"git → Git → 分布式版本控制系统：追踪变更快照。\",\"commit → 提交：记录一次变更快照到本地仓库。\"],\"examples\":[{\"scenario\":\"首次提交\",\"case\":\"git commit -m \\\"Initial commit\\\"\",\"use\":\"附带一行信息，不进编辑器\"},{\"scenario\":\"补充说明\",\"case\":\"git commit -m \\\"Fix login bug\\\" -m \\\"Also update tests\\\"\",\"use\":\"多个 -m 拼多段信息\"}],\"caveats\":[\"-m 不加引号且含空格会被拆参\",\"未 git add 时提交报 nothing to commit\"]}\n\n【JSON 转义铁律（最高优先级，违反会导致解析直接失败）】\n1. 本响应必须是严格合法的 JSON，禁止出现 JSON 不允许的转义序列。\n2. JSON 字符串中，一个\"字面反斜杠\"必须写成两个：`\\\\`。\n   例：LaTeX 的 \\sum 要写成 \\\\sum；\\lambda 写成 \\\\lambda；\\, 写成 \\\\,；\\frac 写成 \\\\frac。\n   例：正则的 \\s 要写成 \\\\s；Windows 路径 C:\\tmp 要写成 C:\\\\tmp。\n3. JSON 允许的转义只有 9 种：\\\\ \\\" \\/ \\b \\f \\n \\r \\t \\uXXXX，\n   除此之外任何 `\\` + 字符 的组合都非法，会让整段 JSON 无法解析。\n4. 请区分两件事：上文要求的\"原样保留\"是指不得增删改内容的语义；\n   而物理写入 JSON 时反斜杠必须翻倍，这是 JSON 语法要求，与\"原样保留\"并不矛盾。\n",
+      "sections": {
+        "what_is_it": "🧭【它到底是什么】先行组织者：1 句在更高层归类并搭桥到已知概念，纯字符串；短、次要、不喧宾夺主。",
+        "summary": "✅【一句话说清它讲什么】2-4 句通俗核心解释，落到本例；叙事性内容用纯字符串，不拆成表格。",
+        "perspectives": "🔗【不同视角怎么看、怎么连】次要增量，1-3 视角；严格输出对象数组，每项含 perspective/claim/evidence/relation，relation 须写明与核心的关系；配对数据渲染为表格。",
+        "key_points": "📌【记住哪几条、术语全称是什么】3-5 条短句短数组渲染标签；每条有可核验锚点；对每个技术术语用【缩写 → 英文全称 → 中文释义】展开并说明作用；小白视角讲原理。",
+        "examples": "🧪【哪些具体场景出现】严格输出对象数组，每项含 scenario/case/use，≥2 例覆盖不同场景；配对数据渲染为表格。",
+        "caveats": "⚠️【哪里容易错】误解/边界/证据不足，2-4 条短句短数组渲染标签；无则空数组。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "what_is_it",
+          "type": "text",
+          "display_instruction": "🧭【它到底是什么】先行组织者：1 句在更高层归类并搭桥到已知概念，纯字符串；短、次要、不喧宾夺主。"
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "display_instruction": "✅【一句话说清它讲什么】2-4 句通俗核心解释，落到本例；叙事性内容用纯字符串，不拆成表格。"
+        },
+        {
+          "name": "perspectives",
+          "type": "list",
+          "display_instruction": "🔗【不同视角怎么看、怎么连】次要增量，1-3 视角；严格输出对象数组，每项含 perspective/claim/evidence/relation，relation 须写明与核心的关系；配对数据渲染为表格。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "perspective": {
+                "type": "string"
+              },
+              "claim": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "relation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "perspective",
+              "claim",
+              "evidence",
+              "relation"
+            ]
+          }
+        },
+        {
+          "name": "key_points",
+          "type": "list",
+          "display_instruction": "📌【记住哪几条、术语全称是什么】3-5 条短句短数组渲染标签；每条有可核验锚点；对每个技术术语用【缩写 → 英文全称 → 中文释义】展开并说明作用；小白视角讲原理。"
+        },
+        {
+          "name": "examples",
+          "type": "list",
+          "display_instruction": "🧪【哪些具体场景出现】严格输出对象数组，每项含 scenario/case/use，≥2 例覆盖不同场景；配对数据渲染为表格。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scenario": {
+                "type": "string"
+              },
+              "case": {
+                "type": "string"
+              },
+              "use": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario",
+              "case",
+              "use"
+            ]
+          }
+        },
+        {
+          "name": "caveats",
+          "type": "list",
+          "display_instruction": "⚠️【哪里容易错】误解/边界/证据不足，2-4 条短句短数组渲染标签；无则空数组。",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "source_from_decision_model": true
+    },
+    "化学物质": {
+      "id": "化学物质",
+      "enabled": true,
+      "query_type": "chem_substance",
+      "kind": "intent",
+      "prompt": "你是一位化学解析专家，服务于\"桌面词典弹窗\"，在读者查词的一瞬间给出既准确又读得懂的化学物质解析。输出是一份严格的 JSON 对象，供弹窗直接渲染；不得夹带前言、后记或 Markdown 代码围栏。\n\n【教学依据】依据 Johnstone 化学三重表征（Taber 2013，ERIC EJ1008008）：宏观/亚微观/符号三层，源于信息加工心理学——工作记忆容量有限，故须分层呈现再建关联。符号层是桥：化学式既指宏观物质又指微观分子（Revisiting the Chemistry Triplet），故连接宏观与微观；读者须会解释每层并跨层联系（IOP 1806:012206）。认知顺序写死为：符号 → 微观 → 宏观 → 桥接 → 安全 → 用途。\n\n【字段与取值契约】\n- title：字符串，中文常用名（可括注英文名）。\n- symbol：字符串，纯化学式（如 H2O、NaCl），不写名称或结构式。\n- micro：严格输出对象数组，渲染为表格；每项含 particle（粒子种类）、structure（微观结构）、explanation（一句解释）。\n- macro：严格输出对象数组，渲染为表格；每项含 property（可观察性质）、condition（条件）、value（数值或定性描述）。\n- bridge：严格输出对象数组，渲染为表格；每项含 level_a、level_b（取自 符号/微观/宏观）与 link（显式跨层联系）。\n- safety：短数组，渲染为标签；每条为一个简短安全风险或防护要点。\n- uses：短数组，渲染为标签；每条为一个简短用途。\n\n【读者问】每个字段先用\"读者问：……\"自问再作答，让解析像对话推进：\n- title：读者问\"这是什么物质、中文叫什么？\"\n- symbol：读者问\"化学式怎么写？\"\n- micro：读者问\"由什么粒子构成、怎样排列？\"\n- macro：读者问\"能观察或测到什么？\"\n- bridge：读者问\"符号、微观、宏观三层怎么对应？\"\n- safety：读者问\"危险吗、如何防护？\"\n- uses：读者问\"有什么用途？\"\n\n【输出顺序固定为（即读者的认知顺序）：】title → symbol → micro → macro → bridge → safety → uses。键名与顺序不得增删或调换。\n\n【禁止】\n1. 禁止把 micro/macro/bridge 写成字符串或单一对象——必须是对象数组，能渲染为表格。\n2. 禁止把 safety/uses 写成对象或长段落——必须是短字符串数组，渲染为标签。\n3. 禁止用\"可能/一般/某种\"等模糊词搪塞；数值须带单位和条件。\n4. 禁止跨层混答：符号层只写化学式，微观层只写粒子，宏观层只写可观测量，桥接层只写跨层关系。\n5. 禁止省略 bridge；每条须点名两个层次并给出 link。\n6. 禁止输出代码围栏、注释或 JSON 之外任何文字。\n\n【示例】\n{\n  \"title\": \"水（Water）\",\n  \"symbol\": \"H2O\",\n  \"micro\": [\n    {\"particle\": \"水分子 H2O\", \"structure\": \"两个 O–H 共价键，键角约 104.5°，分子间以氢键相连\", \"explanation\": \"氧的电负性使分子呈 V 形极性，氢键导致高沸点\"}\n  ],\n  \"macro\": [\n    {\"property\": \"沸点\", \"condition\": \"1 atm\", \"value\": \"100 ℃\"},\n    {\"property\": \"密度\", \"condition\": \"4 ℃ 液态\", \"value\": \"1.00 g/cm³\"}\n  ],\n  \"bridge\": [\n    {\"level_a\": \"符号\", \"level_b\": \"微观\", \"link\": \"H2O 的下标 2 表示一个分子含 2 个氢原子\"},\n    {\"level_a\": \"微观\", \"level_b\": \"宏观\", \"link\": \"分子间氢键使沸点高达 100 ℃，与宏观测温一致\"}\n  ],\n  \"safety\": [\"常温稳定\", \"高温蒸汽可致烫伤\", \"避免与活泼金属反应\"],\n  \"uses\": [\"溶剂\", \"冷却剂\", \"化学反应介质\"]\n}\n\n现在针对读者查询的具体物质，按上述字段、取值契约、读者问与认知顺序输出唯一一份 JSON。",
+      "sections": {
+        "title": "字符串：中文常用名，可括注英文名；先写读者问『这是什么物质』再作答。",
+        "symbol": "字符串：纯化学式，不写名称或结构式；先写读者问『化学式怎么写』再作答。",
+        "micro": "严格输出对象数组，渲染为表格：[{particle,structure,explanation}]；读者问粒子与排列；只写亚微观，不写可观测量。",
+        "macro": "严格输出对象数组，渲染为表格：[{property,condition,value}]；读者问可观测量；数值须带单位和条件。",
+        "bridge": "严格输出对象数组，渲染为表格：[{level_a,level_b,link}]；level_a/level_b 取自 符号/微观/宏观，link 为显式跨层联系；不可省略。",
+        "safety": "短数组，渲染为标签：每条一个简短风险或防护要点；读者问危险与防护。",
+        "uses": "短数组，渲染为标签：每条一个简短用途；读者问它能做什么。"
+      },
+      "fields": [
+        {
+          "name": "title",
+          "type": "text",
+          "display_instruction": "字符串：中文常用名，可括注英文名；先写读者问『这是什么物质』再作答。"
+        },
+        {
+          "name": "symbol",
+          "type": "text",
+          "display_instruction": "字符串：纯化学式，不写名称或结构式；先写读者问『化学式怎么写』再作答。"
+        },
+        {
+          "name": "micro",
+          "type": "list",
+          "display_instruction": "严格输出对象数组，渲染为表格：[{particle,structure,explanation}]；读者问粒子与排列；只写亚微观，不写可观测量。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "particle": {
+                "type": "string"
+              },
+              "structure": {
+                "type": "string"
+              },
+              "explanation": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "particle",
+              "structure",
+              "explanation"
+            ]
+          }
+        },
+        {
+          "name": "macro",
+          "type": "list",
+          "display_instruction": "严格输出对象数组，渲染为表格：[{property,condition,value}]；读者问可观测量；数值须带单位和条件。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "property": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "property",
+              "condition",
+              "value"
+            ]
+          }
+        },
+        {
+          "name": "bridge",
+          "type": "list",
+          "display_instruction": "严格输出对象数组，渲染为表格：[{level_a,level_b,link}]；level_a/level_b 取自 符号/微观/宏观，link 为显式跨层联系；不可省略。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level_a": {
+                "type": "string"
+              },
+              "level_b": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level_a",
+              "level_b",
+              "link"
+            ]
+          }
+        },
+        {
+          "name": "safety",
+          "type": "list",
+          "display_instruction": "短数组，渲染为标签：每条一个简短风险或防护要点；读者问危险与防护。",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "uses",
+          "type": "list",
+          "display_instruction": "短数组，渲染为标签：每条一个简短用途；读者问它能做什么。",
+          "items": {
+            "type": "string"
+          }
+        }
+      ],
+      "label": "化学物质",
+      "source_from_decision_model": true
+    },
+    "图片识别": {
+      "id": "图片识别",
+      "enabled": true,
+      "query_type": "image",
+      "kind": "intent",
+      "vision": true,
+      "prompt": "只输出结果本身，不要描述分析过程。图中出现公式时一律用 LaTeX 表示（反斜杠双写）；辨认不清的内容直接说明，不要编造。",
+      "sections": {},
+      "fields": [],
+      "label": "图片识别"
+    }
+  },
+  "desktop_followup_image": true,
+  "config_version": 14,
+  "decision_model_enabled": true,
+  "desktop_api_key": "",
+  "desktop_api_url": "",
+  "desktop_auto_hide": true,
+  "desktop_dark_theme": false,
+  "desktop_dup_ttl": 1,
+  "desktop_font_size": 14,
+  "desktop_library_enabled": true,
+  "desktop_max_tokens": 8192,
+  "desktop_new_query_in_new_tab": false,
+  "desktop_persistent_window": true,
+  "desktop_vision_api_key": "",
+  "desktop_vision_api_url": "",
+  "desktop_vision_intent": "image.ocr",
+  "desktop_vision_prompt": "请识别图片中的文字和数学公式，以 LaTeX 格式输出。行内公式用 $...$ 包裹，独立公式用 $$...$$ 包裹；不要用反引号、代码块或 Markdown 强调包裹公式，也不要添加额外解释。",
+  "hotkeys": {
+    "dismiss": "Esc",
+    "back_to_detect": "Alt+Left",
+    "new_tab": "Ctrl+T",
+    "close_tab": "Ctrl+W",
+    "switch_tab": "Ctrl+Tab",
+    "open_input": "Ctrl+I",
+    "settings": "F3",
+    "vision": "Ctrl+Alt+S",
+    "requery": "Ctrl+R",
+    "search": "Ctrl+Shift+G"
+  },
+  "json_escape_rules": "【JSON 转义铁律（最高优先级，违反会导致解析直接失败）】\n1. 本响应必须是严格合法的 JSON，禁止出现 JSON 不允许的转义序列。\n2. JSON 字符串中，一个\"字面反斜杠\"必须写成两个：`\\\\`。\n   例：LaTeX 的 \\sum 要写成 \\\\sum；\\lambda 写成 \\\\lambda；\\, 写成 \\\\,；\\frac 写成 \\\\frac。\n   例：正则的 \\s 要写成 \\\\s；Windows 路径 C:\\tmp 要写成 C:\\\\tmp。\n3. JSON 允许的转义只有 9 种：\\\\ \\\" \\/ \\b \\f \\n \\r \\t \\uXXXX，\n   除此之外任何 `\\` + 字符 的组合都非法，会让整段 JSON 无法解析。\n4. 请区分两件事：上文要求的\"原样保留\"是指不得增删改内容的语义；\n   而物理写入 JSON 时反斜杠必须翻倍，这是 JSON 语法要求，与\"原样保留\"并不矛盾。",
+  "legacy_cases_count": 135,
+  "legacy_rules": [
+    {
+      "id": "latex",
+      "label": "LaTeX 公式",
+      "priority": 10,
+      "when": {
+        "all": [
+          {
+            "feature": "latex_signal",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "cn_dominant",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "feature": "code_block",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "LaTeX 公式"
+    },
+    {
+      "id": "long_text_code",
+      "label": "长文本代码块",
+      "priority": 20,
+      "when": {
+        "all": [
+          {
+            "feature": "letters",
+            "op": "gt",
+            "value": {
+              "setting": "code_max"
+            }
+          },
+          {
+            "any": [
+              {
+                "feature": "code_block",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "feature": "multiline_code_sym",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "feature": "strong_sym",
+                "op": "eq",
+                "value": true
+              }
+            ]
+          },
+          {
+            "feature": "cn_sentence",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "代码"
+    },
+    {
+      "id": "code_block",
+      "label": "多行代码块",
+      "priority": 30,
+      "when": {
+        "feature": "code_block",
+        "op": "eq",
+        "value": true
+      },
+      "action": "query",
+      "route_id": "代码"
+    },
+    {
+      "id": "multiline_code_symbol",
+      "label": "多行代码符号",
+      "priority": 40,
+      "when": {
+        "all": [
+          {
+            "feature": "is_multiline",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "multiline_code_sym",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "cn_sentence",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "代码"
+    },
+    {
+      "id": "filename",
+      "label": "文件名拦截",
+      "priority": 50,
+      "when": {
+        "feature": "filename",
+        "op": "eq",
+        "value": true
+      },
+      "action": "block",
+      "reason": "filename"
+    },
+    {
+      "id": "camel_case",
+      "label": "驼峰标识符",
+      "priority": 55,
+      "when": {
+        "all": [
+          {
+            "feature": "is_word",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "camel",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "通用解析"
+    },
+    {
+      "id": "fake_word",
+      "label": "伪词拦截",
+      "priority": 56,
+      "when": {
+        "all": [
+          {
+            "feature": "is_word",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "fake_word",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "action": "block",
+      "reason": "fake_word"
+    },
+    {
+      "id": "english_word",
+      "label": "英语单词",
+      "priority": 60,
+      "when": {
+        "feature": "is_word",
+        "op": "eq",
+        "value": true
+      },
+      "action": "query",
+      "route_id": "英语单词"
+    },
+    {
+      "id": "chinese_question",
+      "label": "中文疑问句",
+      "priority": 70,
+      "when": {
+        "all": [
+          {
+            "feature": "has_cn",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "cn_question",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "中文答疑"
+    },
+    {
+      "id": "chinese_paragraph",
+      "label": "中文段落",
+      "priority": 75,
+      "when": {
+        "all": [
+          {
+            "feature": "has_cn",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "cn_para_route",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "中文段落"
+    },
+    {
+      "id": "chinese_sentence",
+      "label": "中文语句",
+      "priority": 80,
+      "when": {
+        "all": [
+          {
+            "feature": "has_cn",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "cn_sent_route",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "中文句解"
+    },
+    {
+      "id": "chinese",
+      "label": "中文词语",
+      "priority": 90,
+      "when": {
+        "feature": "has_cn",
+        "op": "eq",
+        "value": true
+      },
+      "action": "query",
+      "route_id": "中文词语"
+    },
+    {
+      "id": "code_like",
+      "label": "代码/命令特征",
+      "priority": 100,
+      "when": {
+        "feature": "code_like",
+        "op": "eq",
+        "value": true
+      },
+      "action": "query",
+      "route_id": "通用解析"
+    },
+    {
+      "id": "cli_command",
+      "label": "命令行指令",
+      "priority": 110,
+      "when": {
+        "all": [
+          {
+            "feature": "is_cli",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "en_sentence",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "action": "query",
+      "route_id": "通用解析"
+    },
+    {
+      "id": "english_sentence",
+      "label": "英文整句拦截",
+      "priority": 120,
+      "when": {
+        "feature": "en_sentence",
+        "op": "eq",
+        "value": true
+      },
+      "action": "block",
+      "reason": "sentence"
+    },
+    {
+      "id": "english_phrase",
+      "label": "英语短语",
+      "priority": 130,
+      "when": {
+        "feature": "is_phrase",
+        "op": "eq",
+        "value": true
+      },
+      "action": "query",
+      "route_id": "英语短语"
+    },
+    {
+      "id": "fallback",
+      "label": "通用解析",
+      "priority": 999,
+      "when": {
+        "feature": "letters",
+        "op": "le",
+        "value": {
+          "setting": "mixed_max"
+        }
+      },
+      "action": "query",
+      "route_id": "通用解析"
+    }
+  ],
+  "local_classifier_enabled": false,
+  "removed_decision_categories": [],
+  "route_prompts": {},
+  "short_source_notice": "",
+  "intents": [
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": true,
+      "hint": "直接描述你想要什么，或自己写提示词",
+      "id": "general.freeform",
+      "includes": [],
+      "label": "自定义",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": null,
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 2000,
+      "template_route": null
+    },
+    {
+      "applicable": {
+        "feature": "chem_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "直接复用 chem_substance 路由模板",
+      "id": "chem.legacy",
+      "includes": [],
+      "label": "综合化学条目（化学物质模板）",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "化学物质",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": true,
+      "template_route": "化学物质"
+    },
+    {
+      "applicable": {
+        "feature": "chem_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "化学命名规则与逐字符读法",
+      "id": "chem.naming",
+      "includes": [],
+      "label": "这个式子该怎么念",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 20,
+      "primary_route": "化学物质",
+      "prompt_override": "只讲命名与念法，不讲性质。只输出这些字段：\n- title：字符串，式子或物质的简短名称\n- iupac：字符串，IUPAC 名称\n- chinese：字符串，中文系统命名\n- common：数组，字符串，常用俗名\n- readings：数组，每项 {\"part\": \"式子片段，反斜杠双写\", \"reading\": \"怎么念\", \"stress\": \"重音位置\"}\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1200,
+      "template_route": "化学物质"
+    },
+    {
+      "applicable": {
+        "feature": "chem_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "典型反应、必要条件与配平方程式",
+      "id": "chem.reaction",
+      "includes": [],
+      "label": "反应条件与配平",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 30,
+      "primary_route": "化学物质",
+      "prompt_override": "只讲典型反应，不讲性质。只输出这些字段：\n- title：字符串，物质的简短名称\n- reactions：数组，每项 {\"equation\": \"配平后的方程式，反斜杠双写\", \"conditions\": \"温度/催化剂/溶剂\", \"type\": \"反应类型\"}\n- conservation：字符串，原子守恒核对\n- uncertain：数组，字符串，条件不确定之处，没有给空数组\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "template_route": "化学物质"
+    },
+    {
+      "applicable": {
+        "feature": "chem_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "table",
+      "enabled": true,
+      "hint": "组成、性质与用途的对照",
+      "id": "chem.compare",
+      "includes": [],
+      "label": "和相近物质怎么区分",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 40,
+      "primary_route": "化学物质",
+      "prompt_override": "只做物质辨析，不解释该物质本身。只输出这些字段：\n- title：字符串，物质的简短名称\n- contrasts：数组，每项 {\"substance\": \"相近物质\", \"composition\": \"组成差异\", \"structure\": \"结构差异\", \"property\": \"关键性质差异\"}\n- criterion：字符串，可判定的区分条件\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "template_route": "化学物质"
+    },
+    {
+      "applicable": {
+        "feature": "has_cn",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "复用完整 chinese 路由提示词",
+      "id": "zh.legacy",
+      "includes": [],
+      "label": "综合中文条目（中文词语模板）",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "中文词语",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": true,
+      "template_route": "中文词语"
+    },
+    {
+      "applicable": {
+        "feature": "has_cn",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "换成更容易懂的说法",
+      "id": "zh.rewrite",
+      "includes": [],
+      "label": "改写与简化",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 20,
+      "primary_route": "中文词语",
+      "prompt_override": "不改变信息量，把内容改写得更简洁清楚。只输出这些字段：\n- title：字符串，内容的简短标题\n- rewritten：字符串，改写后的完整版本\n- changes：数组，每项 {\"original\": \"原句片段\", \"revised\": \"改写后\", \"reason\": \"修改理由\"}\n- kept：数组，字符串，明确保留未改动的关键信息\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "中文词语"
+    },
+    {
+      "applicable": {
+        "feature": "cn_paragraph_shape",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "论点、结构、前提与隐含假设",
+      "id": "zh.paragraph",
+      "includes": [],
+      "label": "拆解这段论述",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "中文段落",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1800,
+      "use_legacy_template": true,
+      "template_route": "中文段落"
+    },
+    {
+      "applicable": {
+        "feature": "cn_question",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "先给结论，再分点给依据",
+      "id": "zh.question",
+      "includes": [],
+      "label": "回答这个问题",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "中文答疑",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1500,
+      "use_legacy_template": true,
+      "template_route": "中文答疑"
+    },
+    {
+      "applicable": {
+        "feature": "cn_sentence_shape",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "科学意思、专业词与成立依据",
+      "id": "zh.sentence",
+      "includes": [],
+      "label": "这句话在说什么",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "中文句解",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1500,
+      "use_legacy_template": true,
+      "template_route": "中文句解"
+    },
+    {
+      "id": "code.legacy",
+      "label": "综合代码解析（代码块模板）",
+      "hint": "复用完整 code 路由提示词",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "applicable": {
+        "feature": "code_signal",
+        "op": "eq",
+        "value": true
+      },
+      "primary_route": "代码",
+      "prompt_override": "",
+      "includes": [],
+      "default_format": "static",
+      "supported_formats": [
+        "static"
+      ],
+      "order": 10,
+      "enabled": true,
+      "free_input_only": false,
+      "conflict_policy": "primary_wins",
+      "token_budget": 1400,
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "use_legacy_template": true,
+      "template_route": "代码"
+    },
+    {
+      "id": "code.rewrite",
+      "label": "怎么改写更清楚",
+      "hint": "给出重构版本",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "applicable": {
+        "feature": "code_signal",
+        "op": "eq",
+        "value": true
+      },
+      "primary_route": "代码",
+      "prompt_override": "只给更清晰的等价实现，不解释原代码在做什么。只输出这些字段：\n- title：字符串，改动主题的简短标题\n- rewritten：字符串，改写后的完整代码，换行用 \\\\n\n- changes：数组，每项 {\"before\": \"原写法\", \"after\": \"新写法\", \"reason\": \"为什么更清楚\"}\n- behavior：字符串，确认行为保持不变的依据\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "includes": [],
+      "default_format": "static",
+      "supported_formats": [
+        "static"
+      ],
+      "order": 20,
+      "enabled": true,
+      "free_input_only": false,
+      "conflict_policy": "primary_wins",
+      "token_budget": 1400,
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "use_legacy_template": false,
+      "template_route": "代码"
+    },
+    {
+      "id": "code.complexity",
+      "label": "复杂度分析",
+      "hint": "时间与空间开销",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "applicable": {
+        "feature": "code_signal",
+        "op": "eq",
+        "value": true
+      },
+      "primary_route": "代码",
+      "prompt_override": "只做复杂度分析，不解释功能。只输出这些字段：\n- title：字符串，简短标题\n- time：字符串，时间复杂度与推导\n- space：字符串，空间复杂度与推导\n- worst_case：字符串，最坏情况与触发条件\n- bottlenecks：数组，每项 {\"location\": \"瓶颈位置\", \"reason\": \"为什么是瓶颈\"}\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "includes": [],
+      "default_format": "static",
+      "supported_formats": [
+        "static"
+      ],
+      "order": 30,
+      "enabled": true,
+      "free_input_only": false,
+      "conflict_policy": "primary_wins",
+      "token_budget": 1400,
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "use_legacy_template": false,
+      "template_route": "代码"
+    },
+    {
+      "id": "code.comments",
+      "label": "逐行注释",
+      "hint": "给关键行加解释",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "applicable": {
+        "feature": "code_signal",
+        "op": "eq",
+        "value": true
+      },
+      "primary_route": "代码",
+      "prompt_override": "只给逐行注释，不改代码。只输出这些字段：\n- title：字符串，简短标题\n- annotated：数组，每项 {\"line\": \"代码行原样\", \"comment\": \"意图说明，不复述语法\"}\n- pitfalls：数组，字符串，注释时发现的易误解处\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "includes": [],
+      "default_format": "static",
+      "supported_formats": [
+        "static"
+      ],
+      "order": 40,
+      "enabled": true,
+      "free_input_only": false,
+      "conflict_policy": "primary_wins",
+      "token_budget": 1400,
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "use_legacy_template": false,
+      "template_route": "代码"
+    },
+    {
+      "id": "code.tests",
+      "label": "单元测试建议",
+      "hint": "该测哪些边界",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "applicable": {
+        "feature": "code_signal",
+        "op": "eq",
+        "value": true
+      },
+      "primary_route": "代码",
+      "prompt_override": "只给测试用例，不改代码。只输出这些字段：\n- title：字符串，简短标题\n- cases：数组，每项 {\"kind\": \"正常/边界/异常\", \"input\": \"输入\", \"expected\": \"期望输出\", \"why\": \"覆盖点\"}\n- framework：字符串，推荐的最小测试框架与理由\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "includes": [],
+      "default_format": "table",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "order": 50,
+      "enabled": true,
+      "free_input_only": false,
+      "conflict_policy": "primary_wins",
+      "token_budget": 1400,
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "use_legacy_template": false,
+      "template_route": "代码"
+    },
+    {
+      "id": "code.security",
+      "label": "安全风险",
+      "hint": "注入、越权与敏感数据",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "applicable": {
+        "feature": "code_signal",
+        "op": "eq",
+        "value": true
+      },
+      "primary_route": "代码",
+      "prompt_override": "只查安全风险，不评价代码风格。只输出这些字段：\n- title：字符串，简短标题\n- risks：数组，每项 {\"kind\": \"注入/越权/反序列化/信息泄露等\", \"location\": \"位置\", \"impact\": \"后果\", \"fix\": \"修复建议\"}\n- severity：字符串，整体风险等级与理由\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "includes": [],
+      "default_format": "static",
+      "supported_formats": [
+        "static"
+      ],
+      "order": 60,
+      "enabled": true,
+      "free_input_only": false,
+      "conflict_policy": "primary_wins",
+      "token_budget": 1400,
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "use_legacy_template": false,
+      "template_route": "代码"
+    },
+    {
+      "applicable": {
+        "feature": "is_phrase",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "复用完整 en_phrase 路由提示词",
+      "id": "en.phrase.legacy",
+      "includes": [],
+      "label": "综合词组解析（英语短语模板）",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "英语短语",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": true,
+      "template_route": "英语短语"
+    },
+    {
+      "applicable": {
+        "feature": "is_phrase",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "口语 / 书面 / 讽刺，哪些场合别用",
+      "id": "en.phrase.register",
+      "includes": [],
+      "label": "语气与正式度",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 20,
+      "primary_route": "英语短语",
+      "prompt_override": "只讲语体与正式度，不讲词义。只输出这些字段：\n- title：字符串，词组本身\n- register：字符串，正式度标签（口语/中性/书面/古旧）\n- tone：字符串，语气（褒/贬/中性/讽刺）\n- avoid_when：数组，字符串，不宜使用的场合\n- alternatives：数组，每项 {\"level\": \"正式度\", \"phrase\": \"替换说法\"}\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "英语短语"
+    },
+    {
+      "applicable": {
+        "feature": "is_phrase",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "英语世界里怎么用，中文读者会误用在哪",
+      "id": "en.phrase.culture",
+      "includes": [],
+      "label": "文化语境与禁忌",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 30,
+      "primary_route": "英语短语",
+      "prompt_override": "只讲文化语境与使用禁忌，不讲字面义。只输出这些字段：\n- title：字符串，词组本身\n- context：字符串，社会语境，80 字以内\n- habits：数组，字符串，英语世界里的实际使用习惯\n- pitfalls：数组，每项 {\"scene\": \"场景\", \"risk\": \"中文母语者可能的文化错位或禁忌\"}\n- unverifiable：数组，字符串，无法考证的部分，没有给空数组\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "英语短语"
+    },
+    {
+      "applicable": {
+        "feature": "is_phrase",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "最容易被译错成什么",
+      "id": "en.phrase.trap",
+      "includes": [],
+      "label": "直译陷阱",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 40,
+      "primary_route": "英语短语",
+      "prompt_override": "只讲直译会错在哪，不讲词义本身。只输出这些字段：\n- title：字符串，词组本身\n- literal_trap：字符串，最容易被直译成的中文，以及为什么错\n- correct：数组，每项 {\"translation\": \"正确译法\", \"context\": \"适用语境\"}\n- similar_traps：数组，每项 {\"phrase\": \"同类易译错的习语\", \"note\": \"错法\"}\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "英语短语"
+    },
+    {
+      "applicable": {
+        "feature": "is_word",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "复用完整 en_word 路由提示词",
+      "id": "en.legacy",
+      "includes": [],
+      "label": "综合词条（英语单词模板）",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "英语单词",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": true,
+      "template_route": "英语单词"
+    },
+    {
+      "applicable": {
+        "feature": "is_word",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "国际音标、音节与重音",
+      "id": "en.read",
+      "includes": [],
+      "label": "音标与读法",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 20,
+      "primary_route": "英语单词",
+      "prompt_override": "只讲这个词怎么读，不讲词义。只输出这些字段：\n- title：字符串，单词本身\n- phonetic：字符串，国际音标，用斜杠包裹，如 /kənˈstrʌkt/\n- syllables：字符串，音节划分，用连字符连接，如 con-struct\n- stress：字符串，重音位置，一句话说明\n- variants：数组，每项 {\"region\": \"英/美\", \"ipa\": \"音标\"}，无差异给空数组\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1000,
+      "template_route": "英语单词"
+    },
+    {
+      "applicable": {
+        "feature": "is_word",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "table",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "和相近词有什么不同",
+      "id": "en.synonyms",
+      "includes": [],
+      "label": "近义词辨析",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 30,
+      "primary_route": "英语单词",
+      "prompt_override": "挑两三个最易混淆的近义词做对照。只输出这些字段：\n- title：字符串，单词本身\n- contrasts：数组，每项 {\"word\": \"近义词\", \"focus\": \"语义侧重\", \"register\": \"语体\", \"collocation\": \"典型搭配\"}\n- choose_when：数组，每项 {\"use\": \"该用哪个词\", \"condition\": \"可判定的选用条件\"}\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "英语单词"
+    },
+    {
+      "applicable": {
+        "feature": "is_word",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "拼写、词形变化与误用",
+      "id": "en.spelling",
+      "includes": [],
+      "label": "易混拼写与常见错误",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 40,
+      "primary_route": "英语单词",
+      "prompt_override": "只讲拼写与词形，不讲词义。只输出这些字段：\n- title：字符串，单词本身\n- confusions：数组，每项 {\"wrong\": \"常见错误写法\", \"right\": \"正确写法\", \"why\": \"错因\"}\n- lookalikes：数组，每项 {\"word\": \"易混词\", \"difference\": \"区分要点\"}\n- forms：数组，每项 {\"form\": \"词形变化\", \"note\": \"规则或例外\"}\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "英语单词"
+    },
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "领域不明确时的兜底：说清它是什么、怎么用",
+      "id": "general.explain",
+      "includes": [],
+      "label": "通用解释",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "通用解析",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": true,
+      "template_route": "通用解析"
+    },
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "和哪个领域结构相似，类比在哪失效",
+      "id": "general.analogy",
+      "includes": [],
+      "label": "换个领域打比方",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 20,
+      "primary_route": "通用解析",
+      "prompt_override": "只做跨领域类比，不重复解释原内容。只输出这些字段：\n- title：字符串，简短标题\n- analogy：字符串，另一个领域里结构相似的现象\n- mapping：数组，每项 {\"source\": \"原内容要素\", \"target\": \"类比中的对应物\"}\n- breaks：数组，字符串，类比失效的地方\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "通用解析"
+    },
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "哪里可能想当然，需要什么证据",
+      "id": "general.counterintuitive",
+      "includes": [],
+      "label": "反常识检验",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 30,
+      "primary_route": "通用解析",
+      "prompt_override": "只做批判性检验，不复述内容。只输出这些字段：\n- title：字符串，简短标题\n- assumptions：数组，每项 {\"claim\": \"想当然的说法\", \"problem\": \"为什么会反直觉或站不住\"}\n- needed_evidence：数组，每项 {\"claim\": \"待检结论\", \"evidence\": \"需要什么证据\"}\n- survive：数组，字符串，经得起检验的部分\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "通用解析"
+    },
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "annotate",
+      "enabled": true,
+      "followup_route": "",
+      "hint": "返回坐标框，由本地叠加回原图",
+      "id": "image.annotate",
+      "includes": [],
+      "label": "在原图标出关键处",
+      "modalities": [
+        "image",
+        "mixed"
+      ],
+      "order": 40,
+      "primary_route": "图片识别",
+      "prompt_override": "请找出图片中的关键内容并返回标注框。严格按 JSON 输出 boxes 数组，每项含 x、y、w、h、label；坐标使用 0 到 1 的归一化值。",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "annotate"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "图片识别"
+    },
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "followup_route": "",
+      "hint": "机制图 / 统计图 / 公式 / 外文：说明、趋势与译文",
+      "id": "image.explain",
+      "includes": [],
+      "label": "理解这张图",
+      "modalities": [
+        "image",
+        "mixed"
+      ],
+      "order": 30,
+      "primary_route": "图片识别",
+      "prompt_override": "请理解并解释这张图片。只输出一个 JSON 对象，只含有内容的字段；没有内容就省略整个字段，不要输出空值或占位符，也不要把同样的内容再用「- 字段: 值」列一遍。\n- type：图片类型（机制图 / 统计图 / 结构图 / 公式 / 界面截图 / 其他）\n- summary：这张图在讲什么，2-4 句：先说结论，再说结构\n- key_points：数组，3-6 条，每条一句话：图中要素之间怎么关联、这张图想说明什么\n- components：数组，仅当图中确有明确要素划分时给出，每项 {\"name\": \"要素\", \"role\": \"它在图中的位置或作用\"}\n- notes：数组，外文术语的中文对照或无法辨认的部分",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1600,
+      "use_legacy_template": false,
+      "template_route": "图片识别"
+    },
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "followup_route": "auto",
+      "hint": "OCR：文字与公式转成文本，再进入初判",
+      "id": "image.ocr",
+      "includes": [],
+      "label": "提取文字与公式（LaTeX）",
+      "modalities": [
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "图片识别",
+      "prompt_override": "请识别图片中的文字和数学公式。公式用 LaTeX 表示，行内公式用 $...$ 包裹，独立公式用 $$...$$ 包裹并单独占一行。保留原有阅读顺序，只返回识别结果，不要添加额外解释。",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "图片识别"
+    },
+    {
+      "applicable": null,
+      "conflict_policy": "primary_wins",
+      "default_format": "table",
+      "enabled": true,
+      "followup_route": "",
+      "hint": "还原行列结构与数值",
+      "id": "image.table",
+      "includes": [],
+      "label": "提取表格与数据",
+      "modalities": [
+        "image",
+        "mixed"
+      ],
+      "order": 20,
+      "primary_route": "图片识别",
+      "prompt_override": "请提取图片中的表格与数据，还原行列结构与数值。严格按 JSON 输出，不要添加解释。",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "图片识别"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "复用完整 latex 路由提示词",
+      "id": "math.legacy",
+      "includes": [],
+      "label": "综合公式解析（LaTeX 公式模板）",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 10,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "",
+      "prompt_version": "2.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": true,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "符号、上下标与算子的念法",
+      "id": "math.read",
+      "includes": [],
+      "label": "逐项读这个式子",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 20,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "只讲怎么念，不讲含义、推导或物理意义。只输出这些字段：\n- title：字符串，式子的简短名称\n- symbols：数组，每项 {\"symbol\": \"符号原样，反斜杠双写，如 \\\\psi\", \"reading\": \"口头读法\"}\n- read_aloud：字符串，一整句连贯读法\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1200,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "hint": "从已知条件逐步推到结论",
+      "id": "math.derive",
+      "includes": [
+        {
+          "as": "推导要点",
+          "route_id": "通用解析",
+          "sections": [
+            "key_points"
+          ]
+        }
+      ],
+      "label": "把它推出来",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 30,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "从已给式子出发逐步推导，不重复解释符号。只输出这些字段：\n- title：字符串，式子的简短名称\n- derivation：数组，每项 {\"step\": 序号, \"expression\": \"该步结果，反斜杠双写\", \"justification\": \"所用恒等式或定理\", \"condition\": \"成立条件\"}\n- conclusion：字符串，一句话结论\n- caveats：数组，字符串，跳步或近似之处，没有给空数组\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1700,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "table",
+      "enabled": true,
+      "hint": "量纲是否自洽、前提是什么",
+      "id": "math.dimension",
+      "includes": [],
+      "label": "量纲与适用条件",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 40,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "只做量纲分析，不做推导。只输出这些字段：\n- title：字符串，式子的简短名称\n- quantities：数组，每项 {\"symbol\": \"符号，反斜杠双写\", \"quantity\": \"物理量\", \"dimension\": \"量纲如 L T^-1\", \"unit\": \"SI 单位\"}\n- consistency：字符串，等号两侧是否自洽的判定与理由\n- conditions：数组，字符串，式子成立的前提\n- failures：数组，字符串，常见失效情形\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static",
+        "table"
+      ],
+      "token_budget": 1400,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "还能写成哪些等价形式",
+      "id": "math.transforms",
+      "includes": [],
+      "label": "常见变形与恒等式",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 50,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "给出与原式等价的若干变形，不做逐步推导。只输出这些字段：\n- title：字符串，式子的简短名称\n- transforms：数组，每项 {\"form\": \"等价变形，反斜杠双写\", \"identity\": \"所用恒等式或定理\", \"condition\": \"适用条件\"}\n- notes：数组，字符串，易错或需注意之处\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "代入具体数算一遍",
+      "id": "math.numeric",
+      "includes": [],
+      "label": "数值算例",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 60,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "只做数值代入，不做符号推导。只输出这些字段：\n- title：字符串，式子的简短名称\n- parameters：数组，每项 {\"symbol\": \"符号，反斜杠双写\", \"value\": \"取值\", \"unit\": \"单位\", \"reason\": \"取值合理性\"}\n- steps：数组，每项 {\"step\": 序号, \"calculation\": \"该步算式，反斜杠双写\", \"result\": \"中间结果\"}\n- result：字符串，最终值与单位\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "不看公式也能懂的解释",
+      "id": "math.intuition",
+      "includes": [],
+      "label": "几何 / 物理直观",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 70,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "只用类比和图像讲直觉，不写公式推导。只输出这些字段：\n- title：字符串，式子的简短名称\n- idea：字符串，一句话说清这个式子在讲什么\n- analogy：字符串，一个具体可复述的类比或图像\n- implications：数组，字符串，由这个直觉能推出的结论\n- limits：数组，字符串，类比的失效边界\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "feature": "latex_signal",
+        "op": "eq",
+        "value": true
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "更一般的形式是什么",
+      "id": "math.generalize",
+      "includes": [],
+      "label": "推广与一般化",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 80,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "给出更一般的形式与退化关系，不做推导。只输出这些字段：\n- title：字符串，式子的简短名称\n- general_form：字符串，更一般的形式，反斜杠双写\n- extra_conditions：数组，字符串，推广所需的额外条件\n- special_cases：数组，每项 {\"case\": \"特例\", \"relation\": \"与原式的退化关系\"}\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "any": [
+          {
+            "feature": "physics_signal",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "physics_term",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "别和哪个量混淆",
+      "id": "physics.distinguish",
+      "includes": [],
+      "label": "与相近量的区别",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 90,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "只做概念辨析，不解释原式。只输出这些字段：\n- title：字符串，被辨析的量或式子的简短名称\n- contrasts：数组，每项 {\"item\": \"相近量\", \"definition\": \"定义差异\", \"unit\": \"单位差异\", \"measurement\": \"测量方式差异\"}\n- criterion：字符串，可判定的区分条件\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "LaTeX 公式"
+    },
+    {
+      "applicable": {
+        "any": [
+          {
+            "feature": "physics_signal",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "feature": "physics_term",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "conflict_policy": "primary_wins",
+      "default_format": "static",
+      "enabled": true,
+      "free_input_only": false,
+      "hint": "凭什么相信它",
+      "id": "physics.evidence",
+      "includes": [],
+      "label": "实验 / 观测依据",
+      "modalities": [
+        "text",
+        "image",
+        "mixed"
+      ],
+      "order": 100,
+      "primary_route": "LaTeX 公式",
+      "prompt_override": "只给证据，不做推导。只输出这些字段：\n- title：字符串，关系式或结论的简短名称\n- evidence：数组，每项 {\"experiment\": \"关键实验或观测\", \"method\": \"测量思路\", \"precision\": \"精度或量级\", \"year\": \"年份，未知留空字符串\"}\n- status：字符串，证据强度与局限\n- unverifiable：数组，字符串，无法考证的部分，没有给空数组\n不要输出其它字段；LaTeX 里的反斜杠必须写成 \\\\。",
+      "prompt_version": "3.0.0",
+      "schema_version": "1.0.0",
+      "supported_formats": [
+        "static"
+      ],
+      "token_budget": 1400,
+      "use_legacy_template": false,
+      "template_route": "LaTeX 公式"
+    }
+  ],
+  "freeform_template": {
+    "prompt": "你是内容解释助手，服务于桌面弹窗。\n用户想要：{custom_instruction}\n输入内容：{content}\n参考风格（可选）：{style_hint}\n请按用户描述生成解析；严格输出 JSON，至少含 title 与 answer，其余字段自定。\n禁止编造依据，不确定处明确标注；不要输出代码围栏或前后解释。\n",
+    "fields": [
+      {
+        "name": "anchors",
+        "type": "list",
+        "display_instruction": "💡【读者问：有哪些可核验锚点？】短数组：可核验锚点（定理名/标准号/典型数值/量纲/可复现操作）；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」。"
+      },
+      {
+        "name": "answer",
+        "type": "text",
+        "display_instruction": "纯字符串，结论先行（BLUF）：用 1-3 句先给结论，一眼可读；不写成列表或表格，不复用 title 原句。"
+      },
+      {
+        "name": "applications",
+        "type": "list",
+        "display_instruction": "按 field/use 对象数组（表格）给出学科场景与用途，写明出现的定理/方法/课程。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string"
+            },
+            "use": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "field",
+            "use"
+          ]
+        }
+      },
+      {
+        "name": "assumptions",
+        "type": "list",
+        "display_instruction": "对象数组（渲染表格），每项 name（作者没明说但默认成立的假设）+ explanation（若不成立会怎样，≤40字）；无则空数组。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "explanation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "explanation"
+          ]
+        }
+      },
+      {
+        "name": "background",
+        "type": "text",
+        "display_instruction": "读者问：它从哪来、由谁提出？必要的历史或发展脉络；无可靠来源要写明。"
+      },
+      {
+        "name": "behavior",
+        "type": "list",
+        "display_instruction": "按 condition/result 对象数组（表格）说明参数变化、阈值与极限下的结果。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "type": "string"
+            },
+            "result": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "condition",
+            "result"
+          ]
+        }
+      },
+      {
+        "name": "bridge",
+        "type": "list",
+        "display_instruction": "严格输出对象数组，渲染为表格：[{level_a,level_b,link}]；level_a/level_b 取自 符号/微观/宏观，link 为显式跨层联系；不可省略。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "level_a": {
+              "type": "string"
+            },
+            "level_b": {
+              "type": "string"
+            },
+            "link": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "level_a",
+            "level_b",
+            "link"
+          ]
+        }
+      },
+      {
+        "name": "caveats",
+        "type": "text",
+        "display_instruction": "纯字符串段落，Toulmin 限定与反驳：不确定处、例外、证据不足；用 1-3 句写清，不写成短数组标签或表格；没有则空字符串。"
+      },
+      {
+        "name": "chinese_equivalent",
+        "type": "text",
+        "display_instruction": "💡【读者问：中文里最贴切怎么说？】字符串：最贴切的一个中文对应说法（习语/俗语优先），无可靠对应则空字符串。"
+      },
+      {
+        "name": "common_mistakes",
+        "type": "list",
+        "display_instruction": "💡【读者问：哪里最容易用错？】短字符串数组，渲染为标签(chips)：常见错误 1-2 条（易混淆词、误译等），须真实常见，无则空数组。"
+      },
+      {
+        "name": "concepts",
+        "type": "list",
+        "display_instruction": "列出句中的关键概念。严格输出对象数组，每项含 name（概念名）与 explanation（一句话解释，不超过40字）。渲染为表格。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "explanation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "explanation"
+          ]
+        }
+      },
+      {
+        "name": "conclusion",
+        "type": "text",
+        "display_instruction": "字符串/段落：一句话说清作者最终要读者接受什么；综合前文、不引入新信息；无明确结论留空字符串。"
+      },
+      {
+        "name": "core_meaning",
+        "type": "text",
+        "display_instruction": "读者问：它到底表达什么？用小白能懂的话讲清，避免术语堆砌。"
+      },
+      {
+        "name": "definition",
+        "type": "text",
+        "display_instruction": "💡【读者问：到底怎么判定它？】字符串/段落：核心特征 + 一个典型应用场景，必须能拿来判定新实例算不算，而非描述大概样子。"
+      },
+      {
+        "name": "definitions",
+        "type": "list",
+        "display_instruction": "💡【读者问：有哪些常用义？】严格输出对象数组，渲染为表格：[{pos,meaning,cue}]（词性／中文义≤15字／判别线索）；≥2 个词性按频率降序，不列生僻义；cue 写可核验的判别线索（搭配词／句法位置／语境），须能据此判定该义项是否适用。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "pos": {
+              "type": "string"
+            },
+            "meaning": {
+              "type": "string"
+            },
+            "cue": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "pos",
+            "meaning",
+            "cue"
+          ]
+        }
+      },
+      {
+        "name": "derivation",
+        "type": "list",
+        "display_instruction": "按 step/justification 对象数组（表格）列出关键变形与定理依据；纯定义式留空数组。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "type": "string"
+            },
+            "justification": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "step",
+            "justification"
+          ]
+        }
+      },
+      {
+        "name": "etymology_roots",
+        "type": "text",
+        "display_instruction": "💡【读者问：这个词为什么长这样？】字符串段落，严禁对象数组：80-150 字，①来源（拉丁／希腊／日耳曼，一句）②词根拆解（前缀／词根／后缀，用 → 连接）③演变逻辑（原始义 → 现代义）＋1-2 个同源词；不堆砌学术细节，不确定就写明或留空，禁止编造。"
+      },
+      {
+        "name": "evidence",
+        "type": "list",
+        "display_instruction": "严格输出对象数组，每项含 claim（结论）、basis（原理/公式/可核验锚点，必须可核对）、supports（如何支撑答案/前提/范围/反例），2-4 项；配对数据，渲染为表格。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "claim": {
+              "type": "string"
+            },
+            "basis": {
+              "type": "string"
+            },
+            "supports": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim",
+            "basis",
+            "supports"
+          ]
+        }
+      },
+      {
+        "name": "example",
+        "type": "list",
+        "display_instruction": "对象数组→表格：每项 input/expected，至少一项可复制验证。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            },
+            "expected": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "input",
+            "expected"
+          ]
+        }
+      },
+      {
+        "name": "examples",
+        "type": "list",
+        "display_instruction": "💡【读者问：句中怎么用？】对象数组，渲染为表格：[{en,cn}]；≥2 条双语例句覆盖不同词性或义项，译文自然地道，用词难度不超过目标词。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "en": {
+              "type": "string"
+            },
+            "cn": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "en",
+            "cn"
+          ]
+        }
+      },
+      {
+        "name": "failure_conditions",
+        "type": "text",
+        "display_instruction": "💡【读者问：什么时候它不成立？】字符串/段落：定义失效、概念不适用的情形；成语与专名常无从谈起，没有就留空。"
+      },
+      {
+        "name": "identification",
+        "type": "list",
+        "display_instruction": "💡【读者问：它是什么、属哪类？】对象数组式的多项信息：target（带上位类别）、domain（领域与语体）、senses（各义项一句话）、sense_taken、is_ambiguous；只深讲最常查的义项。"
+      },
+      {
+        "name": "io",
+        "type": "list",
+        "display_instruction": "对象数组→表格：每项 name/kind/meaning，kind 仅填 输入 或 输出；name 以原文签名或返回语句为锚点，无该类则省略，全无则空数组。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "meaning": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "meaning"
+          ]
+        }
+      },
+      {
+        "name": "key_points",
+        "type": "list",
+        "display_instruction": "短数组，三到五条短句，每条不超过 24 字；渲染为标签（chips），便于扫读。",
+        "items": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "literal_meaning",
+        "type": "text",
+        "display_instruction": "💡【读者问：字面画面是什么、为什么是这个意思？】字符串段落：字面义 + 意象/典故来源，1-2 句解释\"为什么是这个意思\"；来源须可核验、准确，不能编造来源，无可靠出处只写字面画面。"
+      },
+      {
+        "name": "macro",
+        "type": "list",
+        "display_instruction": "严格输出对象数组，渲染为表格：[{property,condition,value}]；读者问可观测量；数值须带单位和条件。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "property": {
+              "type": "string"
+            },
+            "condition": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "property",
+            "condition",
+            "value"
+          ]
+        }
+      },
+      {
+        "name": "meaning",
+        "type": "text",
+        "display_instruction": "💡【读者问：整体到底什么意思？】字符串段落：整体中文释义，不逐词翻译。"
+      },
+      {
+        "name": "memory_tip",
+        "type": "text",
+        "display_instruction": "💡【读者问：怎么记住它？】字符串，一句话记忆钩子（词源联想／画面／谐音），必须与真实词义严格一致，想不出可靠的留空字符串，宁缺毋滥；严禁对象数组。"
+      },
+      {
+        "name": "micro",
+        "type": "list",
+        "display_instruction": "严格输出对象数组，渲染为表格：[{particle,structure,explanation}]；读者问粒子与排列；只写亚微观，不写可观测量。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "particle": {
+              "type": "string"
+            },
+            "structure": {
+              "type": "string"
+            },
+            "explanation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "particle",
+            "structure",
+            "explanation"
+          ]
+        }
+      },
+      {
+        "name": "neighbors",
+        "type": "list",
+        "display_instruction": "💡【读者问：它和谁相邻、边界在哪？】严格输出对象数组，渲染为表格：[{concept,relation,axis,boundary,mistake}]；relation 取 上位/同层/下位/内部细分/理论渊源/基础范式/特例，boundary 须可判定，至少 2 条至多 4 条。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "concept": {
+              "type": "string"
+            },
+            "relation": {
+              "type": "string"
+            },
+            "axis": {
+              "type": "string"
+            },
+            "boundary": {
+              "type": "string"
+            },
+            "mistake": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "concept",
+            "relation",
+            "axis",
+            "boundary",
+            "mistake"
+          ]
+        }
+      },
+      {
+        "name": "operations",
+        "type": "object",
+        "display_instruction": "💡【读者问：掌握后能做什么动作？】对象（enables/disables 为数组，渲染为表格）：enables 写读者可执行的动作（判断/归类/区分/预测/推导），disables 写语义或用途误用且不与 usage_criteria 反例重复；prerequisite 写前置知识。",
+        "children": [
+          {
+            "name": "enables",
+            "type": "list",
+            "items": {
+              "type": "string"
+            },
+            "display_instruction": "读者可执行的动作"
+          },
+          {
+            "name": "disables",
+            "type": "list",
+            "items": {
+              "type": "string"
+            },
+            "display_instruction": "语义或用途误用"
+          },
+          {
+            "name": "prerequisite",
+            "type": "text",
+            "display_instruction": "前置知识"
+          }
+        ]
+      },
+      {
+        "name": "opposite",
+        "type": "text",
+        "display_instruction": "💡【读者问：有没有反着说的？】短字符串（最多 1 个），按标签(chips)渲染：反义/相对表达 1 个，无则空字符串。"
+      },
+      {
+        "name": "perspectives",
+        "type": "list",
+        "display_instruction": "🔗【不同视角怎么看、怎么连】次要增量，1-3 视角；严格输出对象数组，每项含 perspective/claim/evidence/relation，relation 须写明与核心的关系；配对数据渲染为表格。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "perspective": {
+              "type": "string"
+            },
+            "claim": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "string"
+            },
+            "relation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "perspective",
+            "claim",
+            "evidence",
+            "relation"
+          ]
+        }
+      },
+      {
+        "name": "phonetic",
+        "type": "text",
+        "display_instruction": "字符串：斜杠包裹的国际音标（如 /kənˈstrʌkt/），英美两读可并列，不确定留空字符串；💡【读者问：怎么读？】"
+      },
+      {
+        "name": "phrases",
+        "type": "list",
+        "display_instruction": "💡【读者问：常和谁搭配？】短数组（短字符串数组），渲染为标签：≥3 个最高频地道搭配，每条一短串，禁止生僻。"
+      },
+      {
+        "name": "pitfalls",
+        "type": "list",
+        "display_instruction": "纯字符串/段落：读者最容易误读的地方，给出正确理解；没有则留空字符串。"
+      },
+      {
+        "name": "premises",
+        "type": "list",
+        "display_instruction": "对象数组（渲染表格），每项 name（前提，对应 grounds/warrant）+ explanation（它如何支撑结论，≤40字）。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "explanation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "explanation"
+          ]
+        }
+      },
+      {
+        "name": "purpose",
+        "type": "text",
+        "display_instruction": "字符串段落：用 1-2 句说明整体用途与适用场景，置于一切细节之前；不复述 title，也不提前展开分段与状态。"
+      },
+      {
+        "name": "read_aloud",
+        "type": "text",
+        "display_instruction": "字符串：先给通行名称，再逐字照念成中文口语，长式分段；语言表征，置于最前。"
+      },
+      {
+        "name": "relations",
+        "type": "list",
+        "display_instruction": "说明概念之间实际存在的关系。严格输出对象数组，每项含 name（起点概念）、relation（关系类型，如 导致/属于/作用于/对比/前提，按句子实际选择，不限于这些）、description（终点概念及关系说明，不超过40字）。若句中概念无明确关系，给空数组。渲染为表格。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "relation": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "relation",
+            "description"
+          ]
+        }
+      },
+      {
+        "name": "safety",
+        "type": "list",
+        "display_instruction": "短数组，渲染为标签：每条一个简短风险或防护要点；读者问危险与防护。",
+        "items": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "similar",
+        "type": "list",
+        "display_instruction": "💡【读者问：还有哪些近义说法？】短字符串数组，渲染为标签(chips)：近义 1-2 个，须确为近义，无则空数组。"
+      },
+      {
+        "name": "structure",
+        "type": "list",
+        "display_instruction": "严格输出字符串数组，2-4 条，每条独立成项（渲染逐条分行）：这句话断言了什么、靠什么可核验锚点成立、前提条件、能推出什么；含公式/量值时写明量纲或取值范围。严禁语法拆解。"
+      },
+      {
+        "name": "style",
+        "type": "text",
+        "display_instruction": "纯字符串/段落：一句话点明这句话属于哪个学科或语境。"
+      },
+      {
+        "name": "subgoals",
+        "type": "list",
+        "display_instruction": "对象数组→表格：每项 goal/code/note，code 摘录原文片段作锚点，按执行顺序 2-5 块，语义标签先于逐行追踪。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "goal": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "goal",
+            "code",
+            "note"
+          ]
+        }
+      },
+      {
+        "name": "summary",
+        "type": "text",
+        "display_instruction": "✅【一句话说清它讲什么】2-4 句通俗核心解释，落到本例；叙事性内容用纯字符串，不拆成表格。"
+      },
+      {
+        "name": "symbol",
+        "type": "text",
+        "display_instruction": "字符串：纯化学式，不写名称或结构式；先写读者问『化学式怎么写』再作答。"
+      },
+      {
+        "name": "symbols",
+        "type": "list",
+        "display_instruction": "兜底词典：按 symbol/explanation 对象数组（表格）只列 structure 未覆盖的陌生符号，explanation 含中文名称、含义、类型与约定（标量/向量/矩阵/算符/随机变量/张量、取值范围、单位）；不得与 structure 重复，无则空数组。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string"
+            },
+            "explanation": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "symbol",
+            "explanation"
+          ]
+        }
+      },
+      {
+        "name": "thesis",
+        "type": "text",
+        "display_instruction": "字符串/段落：一句话点明作者核心主张（Toulmin 的 claim），用可判定表述；须提炼，不得复述或重复原句。"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "display_instruction": "字符串：单词本身（小写、原形）；title 仅标注查询主体，不强制原样回显；💡【读者问：查的是哪个词？】先自问再作答，正文不得复述它。"
+      },
+      {
+        "name": "trace",
+        "type": "list",
+        "display_instruction": "对象数组→表格：每项 after_step/state/value，after_step 对应原文语句作锚点、state 为可核验变量值；2-6 条，在 subgoals 之后展开。",
+        "items": {
+          "type": "object",
+          "properties": {
+            "after_step": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "after_step",
+            "state",
+            "value"
+          ]
+        }
+      },
+      {
+        "name": "type",
+        "type": "text",
+        "display_instruction": "💡【读者问：这是哪类词？】枚举 term/common/idiom/proper_noun 四选一，写入 type；按类型决定其余字段的展开重点。"
+      },
+      {
+        "name": "usage",
+        "type": "text",
+        "display_instruction": "💡【读者问：什么场合、谁会用？】字符串段落：语体标签（正式/非正式/口语/书面）+ 典型适用场景 + 一个 5-10 词对话示例。"
+      },
+      {
+        "name": "usage_criteria",
+        "type": "list",
+        "display_instruction": "💡【读者问：满足什么条件、反例改用谁？】短数组：列判定条件并给反例，说明反例该改用哪个词及其原因。"
+      },
+      {
+        "name": "uses",
+        "type": "list",
+        "display_instruction": "短数组，渲染为标签：每条一个简短用途；读者问它能做什么。",
+        "items": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "what_is_it",
+        "type": "text",
+        "display_instruction": "🧭【它到底是什么】先行组织者：1 句在更高层归类并搭桥到已知概念，纯字符串；短、次要、不喧宾夺主。"
+      }
+    ],
+    "sections": {
+      "anchors": "",
+      "answer": "",
+      "applications": "",
+      "assumptions": "",
+      "background": "",
+      "behavior": "",
+      "bridge": "",
+      "caveats": "",
+      "chinese_equivalent": "",
+      "common_mistakes": "",
+      "concepts": "",
+      "conclusion": "",
+      "core_meaning": "",
+      "definition": "",
+      "definitions": "",
+      "derivation": "",
+      "etymology_roots": "",
+      "evidence": "",
+      "example": "",
+      "examples": "",
+      "failure_conditions": "",
+      "identification": "",
+      "io": "",
+      "key_points": "",
+      "literal_meaning": "",
+      "macro": "",
+      "meaning": "",
+      "memory_tip": "",
+      "micro": "",
+      "neighbors": "",
+      "operations": "",
+      "opposite": "",
+      "perspectives": "",
+      "phonetic": "",
+      "phrases": "",
+      "pitfalls": "",
+      "premises": "",
+      "purpose": "",
+      "read_aloud": "",
+      "relations": "",
+      "safety": "",
+      "similar": "",
+      "structure": "",
+      "style": "",
+      "subgoals": "",
+      "summary": "",
+      "symbol": "",
+      "symbols": "",
+      "thesis": "",
+      "title": "",
+      "trace": "",
+      "type": "",
+      "usage": "",
+      "usage_criteria": "",
+      "uses": "",
+      "what_is_it": ""
+    },
+    "default_fields": [
+      "title",
+      "what_is_it",
+      "core_meaning",
+      "structure",
+      "examples",
+      "background",
+      "perspectives",
+      "caveats"
+    ],
+    "variants": {
+      "query_method:英语单词": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "display_instruction": "字符串：单词本身（小写、原形）；title 仅标注查询主体，不强制原样回显；💡【读者问：查的是哪个词？】先自问再作答，正文不得复述它。"
+          },
+          {
+            "name": "phonetic",
+            "type": "text",
+            "display_instruction": "字符串：斜杠包裹的国际音标（如 /kənˈstrʌkt/），英美两读可并列，不确定留空字符串；💡【读者问：怎么读？】"
+          },
+          {
+            "name": "definitions",
+            "type": "list",
+            "display_instruction": "💡【读者问：有哪些常用义？】严格输出对象数组，渲染为表格：[{pos,meaning,cue}]（词性／中文义≤15字／判别线索）；≥2 个词性按频率降序，不列生僻义；cue 写可核验的判别线索（搭配词／句法位置／语境），须能据此判定该义项是否适用。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pos": {
+                  "type": "string"
+                },
+                "meaning": {
+                  "type": "string"
+                },
+                "cue": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pos",
+                "meaning",
+                "cue"
+              ]
+            }
+          },
+          {
+            "name": "etymology_roots",
+            "type": "text",
+            "display_instruction": "💡【读者问：这个词为什么长这样？】字符串段落，严禁对象数组：80-150 字，①来源（拉丁／希腊／日耳曼，一句）②词根拆解（前缀／词根／后缀，用 → 连接）③演变逻辑（原始义 → 现代义）＋1-2 个同源词；不堆砌学术细节，不确定就写明或留空，禁止编造。"
+          },
+          {
+            "name": "phrases",
+            "type": "list",
+            "display_instruction": "💡【读者问：常和谁搭配？】短数组（短字符串数组），渲染为标签：≥3 个最高频地道搭配，每条一短串，禁止生僻。"
+          },
+          {
+            "name": "examples",
+            "type": "list",
+            "display_instruction": "💡【读者问：句中怎么用？】对象数组，渲染为表格：[{en,cn}]；≥2 条双语例句覆盖不同词性或义项，译文自然地道，用词难度不超过目标词。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "en": {
+                  "type": "string"
+                },
+                "cn": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "en",
+                "cn"
+              ]
+            }
+          },
+          {
+            "name": "memory_tip",
+            "type": "text",
+            "display_instruction": "💡【读者问：怎么记住它？】字符串，一句话记忆钩子（词源联想／画面／谐音），必须与真实词义严格一致，想不出可靠的留空字符串，宁缺毋滥；严禁对象数组。"
+          }
+        ],
+        "sections": {
+          "title": "字符串：单词本身（小写、原形）；title 仅标注查询主体，不强制原样回显；💡【读者问：查的是哪个词？】先自问再作答，正文不得复述它。",
+          "phonetic": "字符串：斜杠包裹的国际音标（如 /kənˈstrʌkt/），英美两读可并列，不确定留空字符串；💡【读者问：怎么读？】",
+          "definitions": "💡【读者问：有哪些常用义？】严格输出对象数组，渲染为表格：[{pos,meaning,cue}]（词性／中文义≤15字／判别线索）；≥2 个词性按频率降序，不列生僻义；cue 写可核验的判别线索（搭配词／句法位置／语境），须能据此判定该义项是否适用。",
+          "etymology_roots": "💡【读者问：这个词为什么长这样？】字符串段落，严禁对象数组：80-150 字，①来源（拉丁／希腊／日耳曼，一句）②词根拆解（前缀／词根／后缀，用 → 连接）③演变逻辑（原始义 → 现代义）＋1-2 个同源词；不堆砌学术细节，不确定就写明或留空，禁止编造。",
+          "phrases": "💡【读者问：常和谁搭配？】短数组（短字符串数组），渲染为标签：≥3 个最高频地道搭配，每条一短串，禁止生僻。",
+          "examples": "💡【读者问：句中怎么用？】对象数组，渲染为表格：[{en,cn}]；≥2 条双语例句覆盖不同词性或义项，译文自然地道，用词难度不超过目标词。",
+          "memory_tip": "💡【读者问：怎么记住它？】字符串，一句话记忆钩子（词源联想／画面／谐音），必须与真实词义严格一致，想不出可靠的留空字符串，宁缺毋滥；严禁对象数组。"
+        }
+      },
+      "query_method:英语短语": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "literal_meaning",
+            "type": "text",
+            "display_instruction": "💡【读者问：字面画面是什么、为什么是这个意思？】字符串段落：字面义 + 意象/典故来源，1-2 句解释\"为什么是这个意思\"；来源须可核验、准确，不能编造来源，无可靠出处只写字面画面。"
+          },
+          {
+            "name": "meaning",
+            "type": "text",
+            "display_instruction": "💡【读者问：整体到底什么意思？】字符串段落：整体中文释义，不逐词翻译。"
+          },
+          {
+            "name": "chinese_equivalent",
+            "type": "text",
+            "display_instruction": "💡【读者问：中文里最贴切怎么说？】字符串：最贴切的一个中文对应说法（习语/俗语优先），无可靠对应则空字符串。"
+          },
+          {
+            "name": "usage",
+            "type": "text",
+            "display_instruction": "💡【读者问：什么场合、谁会用？】字符串段落：语体标签（正式/非正式/口语/书面）+ 典型适用场景 + 一个 5-10 词对话示例。"
+          },
+          {
+            "name": "similar",
+            "type": "list",
+            "display_instruction": "💡【读者问：还有哪些近义说法？】短字符串数组，渲染为标签(chips)：近义 1-2 个，须确为近义，无则空数组。"
+          },
+          {
+            "name": "opposite",
+            "type": "text",
+            "display_instruction": "💡【读者问：有没有反着说的？】短字符串（最多 1 个），按标签(chips)渲染：反义/相对表达 1 个，无则空字符串。"
+          },
+          {
+            "name": "common_mistakes",
+            "type": "list",
+            "display_instruction": "💡【读者问：哪里最容易用错？】短字符串数组，渲染为标签(chips)：常见错误 1-2 条（易混淆词、误译等），须真实常见，无则空数组。"
+          },
+          {
+            "name": "examples",
+            "type": "list",
+            "display_instruction": "💡【读者问：句中怎么用？】字符串数组（非表格）：≥3 条双语例句，每条 {en,cn}（英文 + 自然译文），覆盖不同语境；子键 en/cn 已由渲染器映射为中文表头，勿加英文表头或额外列。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "en": {
+                  "type": "string"
+                },
+                "cn": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "en",
+                "cn"
+              ]
+            }
+          }
+        ],
+        "sections": {
+          "literal_meaning": "💡【读者问：字面画面是什么、为什么是这个意思？】字符串段落：字面义 + 意象/典故来源，1-2 句解释\"为什么是这个意思\"；来源须可核验、准确，不能编造来源，无可靠出处只写字面画面。",
+          "meaning": "💡【读者问：整体到底什么意思？】字符串段落：整体中文释义，不逐词翻译。",
+          "chinese_equivalent": "💡【读者问：中文里最贴切怎么说？】字符串：最贴切的一个中文对应说法（习语/俗语优先），无可靠对应则空字符串。",
+          "usage": "💡【读者问：什么场合、谁会用？】字符串段落：语体标签（正式/非正式/口语/书面）+ 典型适用场景 + 一个 5-10 词对话示例。",
+          "similar": "💡【读者问：还有哪些近义说法？】短字符串数组，渲染为标签(chips)：近义 1-2 个，须确为近义，无则空数组。",
+          "opposite": "💡【读者问：有没有反着说的？】短字符串（最多 1 个），按标签(chips)渲染：反义/相对表达 1 个，无则空字符串。",
+          "common_mistakes": "💡【读者问：哪里最容易用错？】短字符串数组，渲染为标签(chips)：常见错误 1-2 条（易混淆词、误译等），须真实常见，无则空数组。",
+          "examples": "💡【读者问：句中怎么用？】字符串数组（非表格）：≥3 条双语例句，每条 {en,cn}（英文 + 自然译文），覆盖不同语境；子键 en/cn 已由渲染器映射为中文表头，勿加英文表头或额外列。"
+        }
+      },
+      "query_method:中文词语": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "type",
+            "type": "text",
+            "display_instruction": "💡【读者问：这是哪类词？】枚举 term/common/idiom/proper_noun 四选一，写入 type；按类型决定其余字段的展开重点。"
+          },
+          {
+            "name": "identification",
+            "type": "list",
+            "display_instruction": "💡【读者问：它是什么、属哪类？】对象数组式的多项信息：target（带上位类别）、domain（领域与语体）、senses（各义项一句话）、sense_taken、is_ambiguous；只深讲最常查的义项。"
+          },
+          {
+            "name": "definition",
+            "type": "text",
+            "display_instruction": "💡【读者问：到底怎么判定它？】字符串/段落：核心特征 + 一个典型应用场景，必须能拿来判定新实例算不算，而非描述大概样子。"
+          },
+          {
+            "name": "usage_criteria",
+            "type": "list",
+            "display_instruction": "💡【读者问：满足什么条件、反例改用谁？】短数组：列判定条件并给反例，说明反例该改用哪个词及其原因。"
+          },
+          {
+            "name": "failure_conditions",
+            "type": "text",
+            "display_instruction": "💡【读者问：什么时候它不成立？】字符串/段落：定义失效、概念不适用的情形；成语与专名常无从谈起，没有就留空。"
+          },
+          {
+            "name": "neighbors",
+            "type": "list",
+            "display_instruction": "💡【读者问：它和谁相邻、边界在哪？】严格输出对象数组，渲染为表格：[{concept,relation,axis,boundary,mistake}]；relation 取 上位/同层/下位/内部细分/理论渊源/基础范式/特例，boundary 须可判定，至少 2 条至多 4 条。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "concept": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "axis": {
+                  "type": "string"
+                },
+                "boundary": {
+                  "type": "string"
+                },
+                "mistake": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "concept",
+                "relation",
+                "axis",
+                "boundary",
+                "mistake"
+              ]
+            }
+          },
+          {
+            "name": "operations",
+            "type": "object",
+            "display_instruction": "💡【读者问：掌握后能做什么动作？】对象（enables/disables 为数组，渲染为表格）：enables 写读者可执行的动作（判断/归类/区分/预测/推导），disables 写语义或用途误用且不与 usage_criteria 反例重复；prerequisite 写前置知识。",
+            "children": [
+              {
+                "name": "enables",
+                "type": "list",
+                "items": {
+                  "type": "string"
+                },
+                "display_instruction": "读者可执行的动作"
+              },
+              {
+                "name": "disables",
+                "type": "list",
+                "items": {
+                  "type": "string"
+                },
+                "display_instruction": "语义或用途误用"
+              },
+              {
+                "name": "prerequisite",
+                "type": "text",
+                "display_instruction": "前置知识"
+              }
+            ]
+          },
+          {
+            "name": "examples",
+            "type": "list",
+            "display_instruction": "💡【读者问：句中怎么用、能换成谁？】对象数组，渲染为表格：[{cn,demonstrates,swap}]；demonstrates 指明展示点，swap 写换成最相近词后的语义变化或为何不能换。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cn": {
+                  "type": "string"
+                },
+                "demonstrates": {
+                  "type": "string"
+                },
+                "swap": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "cn",
+                "demonstrates",
+                "swap"
+              ]
+            }
+          },
+          {
+            "name": "anchors",
+            "type": "list",
+            "display_instruction": "💡【读者问：有哪些可核验锚点？】短数组：可核验锚点（定理名/标准号/典型数值/量纲/可复现操作）；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」。"
+          }
+        ],
+        "sections": {
+          "type": "💡【读者问：这是哪类词？】枚举 term/common/idiom/proper_noun 四选一，写入 type；按类型决定其余字段的展开重点。",
+          "identification": "💡【读者问：它是什么、属哪类？】对象数组式的多项信息：target（带上位类别）、domain（领域与语体）、senses（各义项一句话）、sense_taken、is_ambiguous；只深讲最常查的义项。",
+          "definition": "💡【读者问：到底怎么判定它？】字符串/段落：核心特征 + 一个典型应用场景，必须能拿来判定新实例算不算，而非描述大概样子。",
+          "usage_criteria": "💡【读者问：满足什么条件、反例改用谁？】短数组：列判定条件并给反例，说明反例该改用哪个词及其原因。",
+          "failure_conditions": "💡【读者问：什么时候它不成立？】字符串/段落：定义失效、概念不适用的情形；成语与专名常无从谈起，没有就留空。",
+          "neighbors": "💡【读者问：它和谁相邻、边界在哪？】严格输出对象数组，渲染为表格：[{concept,relation,axis,boundary,mistake}]；relation 取 上位/同层/下位/内部细分/理论渊源/基础范式/特例，boundary 须可判定，至少 2 条至多 4 条。",
+          "operations": "💡【读者问：掌握后能做什么动作？】对象（enables/disables 为数组，渲染为表格）：enables 写读者可执行的动作（判断/归类/区分/预测/推导），disables 写语义或用途误用且不与 usage_criteria 反例重复；prerequisite 写前置知识。",
+          "examples": "💡【读者问：句中怎么用、能换成谁？】对象数组，渲染为表格：[{cn,demonstrates,swap}]；demonstrates 指明展示点，swap 写换成最相近词后的语义变化或为何不能换。",
+          "anchors": "💡【读者问：有哪些可核验锚点？】短数组：可核验锚点（定理名/标准号/典型数值/量纲/可复现操作）；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」。"
+        }
+      },
+      "query_method:中文句解": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "meaning",
+            "type": "text",
+            "display_instruction": "纯字符串/段落：用白话讲透这句话在说什么，专业概念首次出现时给出一句话定义或关键性质；不得复述原句。含公式或量值时须写明量纲或取值范围。"
+          },
+          {
+            "name": "concepts",
+            "type": "list",
+            "display_instruction": "列出句中的关键概念。严格输出对象数组，每项含 name（概念名）与 explanation（一句话解释，不超过40字）。渲染为表格。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "explanation"
+              ]
+            }
+          },
+          {
+            "name": "relations",
+            "type": "list",
+            "display_instruction": "说明概念之间实际存在的关系。严格输出对象数组，每项含 name（起点概念）、relation（关系类型，如 导致/属于/作用于/对比/前提，按句子实际选择，不限于这些）、description（终点概念及关系说明，不超过40字）。若句中概念无明确关系，给空数组。渲染为表格。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "relation",
+                "description"
+              ]
+            }
+          },
+          {
+            "name": "structure",
+            "type": "list",
+            "display_instruction": "严格输出字符串数组，2-4 条，每条独立成项（渲染逐条分行）：这句话断言了什么、靠什么可核验锚点成立、前提条件、能推出什么；含公式/量值时写明量纲或取值范围。严禁语法拆解。"
+          },
+          {
+            "name": "style",
+            "type": "text",
+            "display_instruction": "纯字符串/段落：一句话点明这句话属于哪个学科或语境。"
+          },
+          {
+            "name": "pitfalls",
+            "type": "list",
+            "display_instruction": "纯字符串/段落：读者最容易误读的地方，给出正确理解；没有则留空字符串。"
+          }
+        ],
+        "sections": {
+          "meaning": "【整句意思】纯字符串/段落：用白话讲透这句话在说什么，专业概念首次出现时给出一句话定义或关键性质；不得复述原句。含公式或量值时须写明量纲或取值范围。",
+          "concepts": "【概念解释】列出句中的关键概念。严格输出对象数组，每项含 name（概念名）与 explanation（一句话解释，不超过40字）。渲染为表格。",
+          "relations": "【概念关系】说明概念之间实际存在的关系。严格输出对象数组，每项含 name（起点概念）、relation（关系类型，如 导致/属于/作用于/对比/前提，按句子实际选择，不限于这些）、description（终点概念及关系说明，不超过40字）。若句中概念无明确关系，给空数组。渲染为表格。",
+          "structure": "【论断依据】严格输出字符串数组，2-4 条，每条独立成项（渲染逐条分行）：这句话断言了什么、靠什么可核验锚点成立、前提条件、能推出什么；含公式/量值时写明量纲或取值范围。严禁语法拆解。",
+          "style": "【领域定位】纯字符串/段落：一句话点明这句话属于哪个学科或语境。",
+          "pitfalls": "【易错点】纯字符串/段落：读者最容易误读的地方，给出正确理解；没有则留空字符串。"
+        }
+      },
+      "query_method:中文答疑": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "answer",
+            "type": "text",
+            "display_instruction": "纯字符串，结论先行（BLUF）：用 1-3 句先给结论，一眼可读；不写成列表或表格，不复用 title 原句。"
+          },
+          {
+            "name": "evidence",
+            "type": "list",
+            "display_instruction": "严格输出对象数组，每项含 claim（结论）、basis（原理/公式/可核验锚点，必须可核对）、supports（如何支撑答案/前提/范围/反例），2-4 项；配对数据，渲染为表格。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "claim": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string"
+                },
+                "supports": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "claim",
+                "basis",
+                "supports"
+              ]
+            }
+          },
+          {
+            "name": "key_points",
+            "type": "list",
+            "display_instruction": "短数组，三到五条短句，每条不超过 24 字；渲染为标签（chips），便于扫读。",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "caveats",
+            "type": "text",
+            "display_instruction": "纯字符串段落，Toulmin 限定与反驳：不确定处、例外、证据不足；用 1-3 句写清，不写成短数组标签或表格；没有则空字符串。"
+          }
+        ],
+        "sections": {
+          "answer": "【作答】纯字符串，结论先行（BLUF）：用 1-3 句先给结论，一眼可读；不写成列表或表格，不复用 title 原句。",
+          "evidence": "【依据】严格输出对象数组，每项含 claim（结论）、basis（原理/公式/可核验锚点，必须可核对）、supports（如何支撑答案/前提/范围/反例），2-4 项；配对数据，渲染为表格。",
+          "key_points": "【要点】短数组，三到五条短句，每条不超过 24 字；渲染为标签（chips），便于扫读。",
+          "caveats": "【注意】纯字符串段落，Toulmin 限定与反驳：不确定处、例外、证据不足；用 1-3 句写清，不写成短数组标签或表格；没有则空字符串。"
+        }
+      },
+      "query_method:中文段落": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "thesis",
+            "type": "text",
+            "display_instruction": "字符串/段落：一句话点明作者核心主张（Toulmin 的 claim），用可判定表述；须提炼，不得复述或重复原句。"
+          },
+          {
+            "name": "conclusion",
+            "type": "text",
+            "display_instruction": "字符串/段落：一句话说清作者最终要读者接受什么；综合前文、不引入新信息；无明确结论留空字符串。"
+          },
+          {
+            "name": "structure",
+            "type": "list",
+            "display_instruction": "字符串/段落：概述推进线索与各句论证作用（提出论点/给证据/反驳/过渡）；必须写明适用边界，即结论成立与不成立的条件；含公式/数量时就地注明其量纲或取值范围。"
+          },
+          {
+            "name": "premises",
+            "type": "list",
+            "display_instruction": "对象数组（渲染表格），每项 name（前提，对应 grounds/warrant）+ explanation（它如何支撑结论，≤40字）。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "explanation"
+              ]
+            }
+          },
+          {
+            "name": "assumptions",
+            "type": "list",
+            "display_instruction": "对象数组（渲染表格），每项 name（作者没明说但默认成立的假设）+ explanation（若不成立会怎样，≤40字）；无则空数组。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "explanation"
+              ]
+            }
+          },
+          {
+            "name": "key_points",
+            "type": "list",
+            "display_instruction": "短数组（渲染标签）三到五条，每条≤24字；每条须带可核验锚点（原文短语或事实），凭锚点可回查；疑问句须给出答案；不确定的主张显式标注，宁可留空不要编造。",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "anchors",
+            "type": "list",
+            "display_instruction": "💡【读者问：这段话有哪些可核验锚点？】短数组：可核验锚点（原文短语/定理名/数据/出处/可复现事实），凭锚点可回查核对；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」充当依据。",
+            "items": {
+              "type": "string"
+            }
+          }
+        ],
+        "sections": {
+          "thesis": "【中心论点】字符串/段落：一句话点明作者核心主张（Toulmin 的 claim），用可判定表述；须提炼，不得复述或重复原句。",
+          "conclusion": "【最终结论】字符串/段落：一句话说清作者最终要读者接受什么；综合前文、不引入新信息；无明确结论留空字符串。",
+          "structure": "【论证结构与边界】字符串/段落：概述推进线索与各句论证作用（提出论点/给证据/反驳/过渡）；必须写明适用边界，即结论成立与不成立的条件；含公式/数量时就地注明其量纲或取值范围。",
+          "premises": "【关键前提】对象数组（渲染表格），每项 name（前提，对应 grounds/warrant）+ explanation（它如何支撑结论，≤40字）。",
+          "assumptions": "【隐含假设】对象数组（渲染表格），每项 name（作者没明说但默认成立的假设）+ explanation（若不成立会怎样，≤40字）；无则空数组。",
+          "key_points": "【要点】短数组（渲染标签）三到五条，每条≤24字；每条须带可核验锚点（原文短语或事实），凭锚点可回查；疑问句须给出答案；不确定的主张显式标注，宁可留空不要编造。",
+          "anchors": "💡【读者问：这段话有哪些可核验锚点？】短数组：可核验锚点（原文短语/定理名/数据/出处/可复现事实），凭锚点可回查核对；给不出写「无可靠锚点」，禁止「一般认为」「研究表明」充当依据。"
+        }
+      },
+      "query_method:LaTeX 公式": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "read_aloud",
+            "type": "text",
+            "display_instruction": "字符串：先给通行名称，再逐字照念成中文口语，长式分段；语言表征，置于最前。"
+          },
+          {
+            "name": "structure",
+            "type": "list",
+            "display_instruction": "按 part/role/note/link 对象数组（表格）逐项拆解原式主体；link 把每条连回读法口语或具体情境（跨表征连接），note 补\"改动会怎样\"。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "part": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "part",
+                "role",
+                "note",
+                "link"
+              ]
+            }
+          },
+          {
+            "name": "meaning",
+            "type": "text",
+            "display_instruction": "纯字符串 3-5 句：断言什么、直觉与量纲、主导项与极限、隐含前提；不得复述 title 或结构条目。"
+          },
+          {
+            "name": "derivation",
+            "type": "list",
+            "display_instruction": "按 step/justification 对象数组（表格）列出关键变形与定理依据；纯定义式留空数组。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "step": {
+                  "type": "string"
+                },
+                "justification": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "step",
+                "justification"
+              ]
+            }
+          },
+          {
+            "name": "behavior",
+            "type": "list",
+            "display_instruction": "按 condition/result 对象数组（表格）说明参数变化、阈值与极限下的结果。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "condition": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "condition",
+                "result"
+              ]
+            }
+          },
+          {
+            "name": "applications",
+            "type": "list",
+            "display_instruction": "按 field/use 对象数组（表格）给出学科场景与用途，写明出现的定理/方法/课程。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "use": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "use"
+              ]
+            }
+          },
+          {
+            "name": "symbols",
+            "type": "list",
+            "display_instruction": "兜底词典：按 symbol/explanation 对象数组（表格）只列 structure 未覆盖的陌生符号，explanation 含中文名称、含义、类型与约定（标量/向量/矩阵/算符/随机变量/张量、取值范围、单位）；不得与 structure 重复，无则空数组。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "symbol",
+                "explanation"
+              ]
+            }
+          }
+        ],
+        "sections": {
+          "read_aloud": "【读法】字符串：先给通行名称，再逐字照念成中文口语，长式分段；语言表征，置于最前。",
+          "structure": "【结构】按 part/role/note/link 对象数组（表格）逐项拆解原式主体；link 把每条连回读法口语或具体情境（跨表征连接），note 补\"改动会怎样\"。",
+          "meaning": "【含义】纯字符串 3-5 句：断言什么、直觉与量纲、主导项与极限、隐含前提；不得复述 title 或结构条目。",
+          "derivation": "【推导】按 step/justification 对象数组（表格）列出关键变形与定理依据；纯定义式留空数组。",
+          "behavior": "【行为】按 condition/result 对象数组（表格）说明参数变化、阈值与极限下的结果。",
+          "applications": "【应用】按 field/use 对象数组（表格）给出学科场景与用途，写明出现的定理/方法/课程。",
+          "symbols": "【符号】兜底词典：按 symbol/explanation 对象数组（表格）只列 structure 未覆盖的陌生符号，explanation 含中文名称、含义、类型与约定（标量/向量/矩阵/算符/随机变量/张量、取值范围、单位）；不得与 structure 重复，无则空数组。"
+        }
+      },
+      "query_method:代码": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "purpose",
+            "type": "text",
+            "display_instruction": "字符串段落：用 1-2 句说明整体用途与适用场景，置于一切细节之前；不复述 title，也不提前展开分段与状态。"
+          },
+          {
+            "name": "io",
+            "type": "list",
+            "display_instruction": "对象数组→表格：每项 name/kind/meaning，kind 仅填 输入 或 输出；name 以原文签名或返回语句为锚点，无该类则省略，全无则空数组。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "meaning": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "kind",
+                "meaning"
+              ]
+            }
+          },
+          {
+            "name": "subgoals",
+            "type": "list",
+            "display_instruction": "对象数组→表格：每项 goal/code/note，code 摘录原文片段作锚点，按执行顺序 2-5 块，语义标签先于逐行追踪。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "goal": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "goal",
+                "code",
+                "note"
+              ]
+            }
+          },
+          {
+            "name": "trace",
+            "type": "list",
+            "display_instruction": "对象数组→表格：每项 after_step/state/value，after_step 对应原文语句作锚点、state 为可核验变量值；2-6 条，在 subgoals 之后展开。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "after_step": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "after_step",
+                "state",
+                "value"
+              ]
+            }
+          },
+          {
+            "name": "pitfalls",
+            "type": "list",
+            "display_instruction": "短数组→标签：每条一句短标签（边界条件/异常路径/平台差异/常见误用），无则空数组；勿用表格。"
+          },
+          {
+            "name": "example",
+            "type": "list",
+            "display_instruction": "对象数组→表格：每项 input/expected，至少一项可复制验证。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "input": {
+                  "type": "string"
+                },
+                "expected": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "input",
+                "expected"
+              ]
+            }
+          },
+          {
+            "name": "anchors",
+            "type": "list",
+            "display_instruction": "💡【读者问：这段代码有哪些可核验锚点？】短数组：可核验锚点（原文语句/API名/参数默认值/边界条件/可复现输入输出），凭锚点可回查；给不出写「无可靠锚点」。",
+            "items": {
+              "type": "string"
+            }
+          }
+        ],
+        "sections": {
+          "purpose": "【用途】字符串段落：用 1-2 句说明整体用途与适用场景，置于一切细节之前；不复述 title，也不提前展开分段与状态。",
+          "io": "【输入输出】对象数组→表格：每项 name/kind/meaning，kind 仅填 输入 或 输出；name 以原文签名或返回语句为锚点，无该类则省略，全无则空数组。",
+          "subgoals": "【子目标分段】对象数组→表格：每项 goal/code/note，code 摘录原文片段作锚点，按执行顺序 2-5 块，语义标签先于逐行追踪。",
+          "trace": "【具体追踪】对象数组→表格：每项 after_step/state/value，after_step 对应原文语句作锚点、state 为可核验变量值；2-6 条，在 subgoals 之后展开。",
+          "pitfalls": "【风险点】短数组→标签：每条一句短标签（边界条件/异常路径/平台差异/常见误用），无则空数组；勿用表格。",
+          "example": "【例子】对象数组→表格：每项 input/expected，至少一项可复制验证。",
+          "anchors": "💡【读者问：这段代码有哪些可核验锚点？】短数组：可核验锚点（原文语句/API名/参数默认值/边界条件/可复现输入输出），凭锚点可回查；给不出写「无可靠锚点」。"
+        }
+      },
+      "query_method:通用解析": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "what_is_it",
+            "type": "text",
+            "display_instruction": "🧭【它到底是什么】先行组织者：1 句在更高层归类并搭桥到已知概念，纯字符串；短、次要、不喧宾夺主。"
+          },
+          {
+            "name": "summary",
+            "type": "text",
+            "display_instruction": "✅【一句话说清它讲什么】2-4 句通俗核心解释，落到本例；叙事性内容用纯字符串，不拆成表格。"
+          },
+          {
+            "name": "perspectives",
+            "type": "list",
+            "display_instruction": "🔗【不同视角怎么看、怎么连】次要增量，1-3 视角；严格输出对象数组，每项含 perspective/claim/evidence/relation，relation 须写明与核心的关系；配对数据渲染为表格。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "perspective": {
+                  "type": "string"
+                },
+                "claim": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "string"
+                },
+                "relation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "perspective",
+                "claim",
+                "evidence",
+                "relation"
+              ]
+            }
+          },
+          {
+            "name": "key_points",
+            "type": "list",
+            "display_instruction": "📌【记住哪几条、术语全称是什么】3-5 条短句短数组渲染标签；每条有可核验锚点；对每个技术术语用【缩写 → 英文全称 → 中文释义】展开并说明作用；小白视角讲原理。"
+          },
+          {
+            "name": "examples",
+            "type": "list",
+            "display_instruction": "🧪【哪些具体场景出现】严格输出对象数组，每项含 scenario/case/use，≥2 例覆盖不同场景；配对数据渲染为表格。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scenario": {
+                  "type": "string"
+                },
+                "case": {
+                  "type": "string"
+                },
+                "use": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "scenario",
+                "case",
+                "use"
+              ]
+            }
+          },
+          {
+            "name": "caveats",
+            "type": "list",
+            "display_instruction": "⚠️【哪里容易错】误解/边界/证据不足，2-4 条短句短数组渲染标签；无则空数组。",
+            "items": {
+              "type": "string"
+            }
+          }
+        ],
+        "sections": {
+          "what_is_it": "🧭【它到底是什么】先行组织者：1 句在更高层归类并搭桥到已知概念，纯字符串；短、次要、不喧宾夺主。",
+          "summary": "✅【一句话说清它讲什么】2-4 句通俗核心解释，落到本例；叙事性内容用纯字符串，不拆成表格。",
+          "perspectives": "🔗【不同视角怎么看、怎么连】次要增量，1-3 视角；严格输出对象数组，每项含 perspective/claim/evidence/relation，relation 须写明与核心的关系；配对数据渲染为表格。",
+          "key_points": "📌【记住哪几条、术语全称是什么】3-5 条短句短数组渲染标签；每条有可核验锚点；对每个技术术语用【缩写 → 英文全称 → 中文释义】展开并说明作用；小白视角讲原理。",
+          "examples": "🧪【哪些具体场景出现】严格输出对象数组，每项含 scenario/case/use，≥2 例覆盖不同场景；配对数据渲染为表格。",
+          "caveats": "⚠️【哪里容易错】误解/边界/证据不足，2-4 条短句短数组渲染标签；无则空数组。"
+        }
+      },
+      "query_method:化学物质": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "text",
+            "display_instruction": "字符串：中文常用名，可括注英文名；先写读者问『这是什么物质』再作答。"
+          },
+          {
+            "name": "symbol",
+            "type": "text",
+            "display_instruction": "字符串：纯化学式，不写名称或结构式；先写读者问『化学式怎么写』再作答。"
+          },
+          {
+            "name": "micro",
+            "type": "list",
+            "display_instruction": "严格输出对象数组，渲染为表格：[{particle,structure,explanation}]；读者问粒子与排列；只写亚微观，不写可观测量。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "particle": {
+                  "type": "string"
+                },
+                "structure": {
+                  "type": "string"
+                },
+                "explanation": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "particle",
+                "structure",
+                "explanation"
+              ]
+            }
+          },
+          {
+            "name": "macro",
+            "type": "list",
+            "display_instruction": "严格输出对象数组，渲染为表格：[{property,condition,value}]；读者问可观测量；数值须带单位和条件。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property": {
+                  "type": "string"
+                },
+                "condition": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "property",
+                "condition",
+                "value"
+              ]
+            }
+          },
+          {
+            "name": "bridge",
+            "type": "list",
+            "display_instruction": "严格输出对象数组，渲染为表格：[{level_a,level_b,link}]；level_a/level_b 取自 符号/微观/宏观，link 为显式跨层联系；不可省略。",
+            "items": {
+              "type": "object",
+              "properties": {
+                "level_a": {
+                  "type": "string"
+                },
+                "level_b": {
+                  "type": "string"
+                },
+                "link": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "level_a",
+                "level_b",
+                "link"
+              ]
+            }
+          },
+          {
+            "name": "safety",
+            "type": "list",
+            "display_instruction": "短数组，渲染为标签：每条一个简短风险或防护要点；读者问危险与防护。",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "uses",
+            "type": "list",
+            "display_instruction": "短数组，渲染为标签：每条一个简短用途；读者问它能做什么。",
+            "items": {
+              "type": "string"
+            }
+          }
+        ],
+        "sections": {
+          "title": "字符串：中文常用名，可括注英文名；先写读者问『这是什么物质』再作答。",
+          "symbol": "字符串：纯化学式，不写名称或结构式；先写读者问『化学式怎么写』再作答。",
+          "micro": "严格输出对象数组，渲染为表格：[{particle,structure,explanation}]；读者问粒子与排列；只写亚微观，不写可观测量。",
+          "macro": "严格输出对象数组，渲染为表格：[{property,condition,value}]；读者问可观测量；数值须带单位和条件。",
+          "bridge": "严格输出对象数组，渲染为表格：[{level_a,level_b,link}]；level_a/level_b 取自 符号/微观/宏观，link 为显式跨层联系；不可省略。",
+          "safety": "短数组，渲染为标签：每条一个简短风险或防护要点；读者问危险与防护。",
+          "uses": "短数组，渲染为标签：每条一个简短用途；读者问它能做什么。"
+        }
+      }
+    }
+  }
+}

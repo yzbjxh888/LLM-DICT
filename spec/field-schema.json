@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clip-llm.local/schema/field-schema.json",
+  "title": "字段描述对象：结构 / 写作语义 / 呈现方式 的唯一权威定义",
+  "description": "提示词组装、字段校验、结果呈现、API 输出契约共用这一份定义。children 用本地 $ref 递归；list 可用 items 直接写标准 JSON Schema 片段表达数组元素。旧五类型 text/list/object/code/html 保留为兼容别名，由.field_descriptor 投影成标准 JSON Schema。",
+  "$defs": {
+    "FieldType": {
+      "type": "string",
+      "enum": ["text", "list", "object", "code", "html"],
+      "description": "兼容别名：text/code/html→string，list→array，object→object。来源：ADR-009 决定 1。"
+    },
+    "FieldDescriptor": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "字段名，模板按名字声明。"
+        },
+        "type": {
+          "$ref": "#/$defs/FieldType"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldDescriptor"
+          },
+          "description": "递归子字段：object 的属性，或 list 的元素属性。任意深度。"
+        },
+        "items": {
+          "description": "可选：list 元素的标准 JSON Schema 片段（如 object/properties），优先于 children。"
+        },
+        "display_instruction": {
+          "type": "string",
+          "description": "写作语义：这一格让模型写什么。与结构、呈现分开。"
+        },
+        "render_html": {
+          "type": "string",
+          "description": "呈现声明：这一格在结果页怎样显示。与结构、语义分开。"
+        },
+        "enum": {
+          "type": "array",
+          "description": "结构/约束层：取值枚举。与 display_instruction、render_html 分开。"
+        },
+        "required": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "结构/约束层：object/list 元素中必填的子字段名。"
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "结构/约束层：字符串最小长度。"
+        }
+      }
+    },
+    "FieldList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FieldDescriptor"
+      }
+    }
+  }
+}

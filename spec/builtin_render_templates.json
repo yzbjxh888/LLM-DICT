@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "description": "票31 出厂内置的两个固定出图模板：锁死不可改；提示词正文于2026-12-07补齐，输入先经一次转换（文本本地抽取/图片视觉提示词）再请求大模型。",
+  "open_items": {
+    "C-001": "fixed_only: 仅固定出图模板渲染失败显示错误原因；普通结构化结果仍静默回退。若用户要扩大范围，改本项与实现层的 error_scope。",
+    "C-002": "template_declaration: 模板级 presentation 是出图模板权威来源；不新增第三处字段，不抹平 OutputContract/RenderedArtifact 的 presentation。",
+    "C-003": "readonly_visible: 固定模板在设置页只读可见，不新增可编辑入口（ADR-011 决定 3）。"
+  },
+  "templates": [
+    {
+      "template_id": "render.static",
+      "label": "静态图",
+      "prompt": "你是一位数据可视化工程师，服务于「桌面词典弹窗」。输入已经过第一段转换，是一份【图表数据简报】。请据此输出可直接在浏览器里渲染的静态图代码。\n\n【固定输出格式（最高优先级）】\n只输出一个严格合法的 JSON 对象，且仅有 query_type 与 code 两个键；禁止代码围栏、注释、前言和多余字段。\n- query_type：固定字符串 \"render.static\"。\n- code：字符串，内容是一段完整的 HTML+JS 片段。\n\n【code 硬约束】\n1. 必须包含一个挂载点：<div id=\"echarts-div\" style=\"width:100%;height:420px;\"></div>。\n2. 必须调用 echarts.init(document.getElementById('echarts-div'), null, {renderer:'svg'})；ECharts 库由宿主注入，禁止自行引入。\n3. 用 setOption 配置图表，animation 设为 false；只使用简报里给出的数据与标签。\n4. 禁止出现 http://、https://、file://、data: 等任何外链或内联数据 URL，禁止 SVG data URI。\n5. 写进 JSON 字符串时换行用 \\n、反斜杠用 \\\\；不要在 JSON 外面包 ```json。\n6. 禁止 fetch、import、require、window.open、eval，禁止读取本地文件或联网。\n\n【数据纪律】\n简报中的数字、单位、标签逐字使用；简报没有的数值不要编造。数据不足时给一条说明文字和空 series，不要虚构趋势。\n\n【只输出这个形状】\n{\"query_type\":\"render.static\",\"code\":\"<div id=\\\"echarts-div\\\"...></div><script>...echarts.init(...)...</script>\"}",
+      "presentation": "static",
+      "query_type": "render.static",
+      "library": "ECharts",
+      "capture": "dom",
+      "dom_id": "echarts-div",
+      "selector": "#echarts-div svg path",
+      "required_marker": "echarts.init(",
+      "dragmode": "",
+      "followup_route": "render.static",
+      "enabled": true,
+      "order": 100,
+      "includes": "",
+      "vision": true,
+      "source_from_decision_model": false,
+      "display_instructions": {},
+      "storage": {
+        "screenshot_suffix": "-static.png"
+      },
+      "fixed_format": {
+        "required_keys": [
+          "query_type",
+          "code"
+        ],
+        "forbidden_urls": [
+          "http://",
+          "https://",
+          "file://",
+          "data:"
+        ]
+      },
+      "settings": {
+        "visibility": "readonly_visible",
+        "editable": false
+      }
+    },
+    {
+      "template_id": "render.interactive",
+      "label": "交互图",
+      "prompt": "你是一位数据可视化工程师，服务于「桌面词典弹窗」。输入已经过第一段转换，是一份【图表数据简报】。请据此输出可直接在浏览器里渲染、可拖动旋转的交互图代码。\n\n【固定输出格式（最高优先级）】\n只输出一个严格合法的 JSON 对象，且仅有 query_type 与 code 两个键；禁止代码围栏、注释、前言和多余字段。\n- query_type：固定字符串 \"render.interactive\"。\n- code：字符串，内容是一段完整的 HTML+JS 片段。\n\n【code 硬约束】\n1. 必须包含一个挂载点：<div id=\"plotly-div\" style=\"width:100%;height:480px;\"></div>。\n2. 必须调用 Plotly.newPlot('plotly-div', data, layout, {responsive:true})；plotly.js 库由宿主注入，禁止自行引入。\n3. data 必须是数组，每项至少有 x、y、type；三维数据可给 z 与 type:'scatter3d'，并设 layout.scene.dragmode='turntable' 让它可以拖动旋转。\n4. 禁止出现 http://、https://、file://、data: 等任何外链或内联数据 URL。\n5. 写进 JSON 字符串时换行用 \\n、反斜杠用 \\\\；不要在 JSON 外面包 ```json。\n6. 禁止 fetch、import、require、window.open、eval，禁止读取本地文件或联网。\n\n【数据纪律】\n简报中的数字、单位、标签逐字使用；简报没有的数值不要编造。数据不足时给一条说明文字和空 data 数组，不要虚构趋势。\n\n【只输出这个形状】\n{\"query_type\":\"render.interactive\",\"code\":\"<div id=\\\"plotly-div\\\"...></div><script>Plotly.newPlot('plotly-div',...</script>\"}",
+      "presentation": "interactive",
+      "query_type": "render.interactive",
+      "library": "plotly.js",
+      "capture": "dom",
+      "dom_id": "plotly-div",
+      "selector": "#plotly-div .main-svg",
+      "required_marker": "Plotly.newPlot(",
+      "dragmode": "turntable",
+      "followup_route": "render.interactive",
+      "enabled": true,
+      "order": 110,
+      "includes": "",
+      "vision": true,
+      "source_from_decision_model": false,
+      "display_instructions": {},
+      "storage": {
+        "screenshot_suffix": "-interactive.png"
+      },
+      "fixed_format": {
+        "required_keys": [
+          "query_type",
+          "code"
+        ],
+        "forbidden_urls": [
+          "http://",
+          "https://",
+          "file://",
+          "data:"
+        ]
+      },
+      "settings": {
+        "visibility": "readonly_visible",
+        "editable": false
+      }
+    }
+  ]
+}

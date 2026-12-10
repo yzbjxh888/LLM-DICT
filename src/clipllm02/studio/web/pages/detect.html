@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>初判页</title>
+<link rel="stylesheet" href="qrc:/pages/all-styles.css">
+<script src="qrc:/pages/tabstrip.js"></script>
+</head>
+<body data-page="detect" data-marker="detect-page-ready">
+  <main id="app">
+    <div id="resize-edges" aria-hidden="true">
+      <span class="resize-edge edge-n" data-resize-edge="top"></span>
+      <span class="resize-edge edge-s" data-resize-edge="bottom"></span>
+      <span class="resize-edge edge-w" data-resize-edge="left"></span>
+      <span class="resize-edge edge-e" data-resize-edge="right"></span>
+      <span class="resize-edge corner-nw" data-resize-edge="top-left"></span>
+      <span class="resize-edge corner-ne" data-resize-edge="top-right"></span>
+      <span class="resize-edge corner-sw" data-resize-edge="bottom-left"></span>
+      <span class="resize-edge corner-se" data-resize-edge="bottom-right"></span>
+    </div>
+    <header id="topbar">
+      <span id="drag-handle" title="拖动窗口" aria-label="拖动窗口"></span>
+      <div id="tabstrip" aria-label="标签"></div>
+      <button id="icon-new" type="button" data-action="new" title="新建标签"
+              onclick="window.callHost(function(b){ b.requestNewTab(document.getElementById('search-input').value); })"
+              aria-label="新建标签">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button id="topbar-close" type="button" class="topbar-close" title="关闭窗口"
+              onclick="window.callHost(function(b){ b.closeWindow(); })" aria-label="关闭窗口">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div id="search-row">
+      <div id="search-box">
+        <input id="search-input" type="text" placeholder="输入要查询的内容"
+               onkeydown="if(event.key==='Enter'){window.requery&&window.requery();}">
+        <button id="icon-search" type="button" title="查询（回到初判选查询方式）"
+                onclick="window.requery()" aria-label="查询">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        </button>
+      </div>
+      <button id="icon-web" type="button" data-action="web" title="联网搜索（选引擎）"
+              onclick="window.webMenu('search-input')" aria-label="联网搜索">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      </button>
+    </div>
+
+    <div id="category-row">
+      <strong id="category-current">…</strong>
+      <button id="category-more" type="button"
+              onclick="var m=document.getElementById('category-menu');m.hidden=!m.hidden;">其他▾</button>
+      <div id="category-menu" hidden></div>
+      <button id="category-custom" type="button" data-action="toggle-custom"
+              aria-expanded="false" aria-controls="custom_input"
+              onclick="window.toggleCustomInput()">自定义</button>
+      <button id="category-close" type="button" class="legacy-hidden"
+              onclick="window.callHost(function(b){ b.closeWindow(); })">关闭</button>
+    </div>
+
+    <section id="angle-cards"></section>
+
+    <!-- 以下三区由产品决定从视图隐藏（信息已在查询框/角度卡中呈现），
+         但 DOM 保留供数据链与回归契约使用；CSS .legacy-hidden 统一隐藏。 -->
+    <p id="raw-text" class="legacy-hidden"></p>
+
+    <div id="detect-zones">
+      <section id="query_methods" data-zone="query_methods" class="legacy-hidden">
+        <h2>查询方式</h2><div id="recommended"></div>
+      </section>
+      <section id="other_angles" data-zone="other_angles">
+        <h2 class="legacy-hidden">其他角度</h2>
+        <div id="others"></div>
+        <div id="custom_input" data-zone="custom_input" hidden>
+          <textarea id="custom-input" rows="3" placeholder="描述你想怎么解释..."
+                    onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();window.sendCustom();}"></textarea>
+          <button id="send-custom" type="button" title="发送"
+                  onclick="window.sendCustom()">➤</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="fixed-render" class="legacy-hidden">
+      <button id="fixed-static" type="button" data-fixed-template="render.static"
+              onclick="window.callHost(function(b){ b.selectFixedTemplate('render.static'); })">静态图模板</button>
+      <button id="fixed-interactive" type="button" data-fixed-template="render.interactive"
+              onclick="window.callHost(function(b){ b.selectFixedTemplate('render.interactive'); })">交互图模板</button>
+    </div>
+    <button id="send-config" type="button" class="legacy-hidden"
+            onclick="window.callHost(function(b){ b.setConfig('theme','dark'); })">保存配置</button>
+  </main>
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script>
+    // 票 40：hostReady 门面（借 ddos-ling 中文规则）——业务调用不直接碰通道。
+    // 页面报到前把调用攒起来，报到后统一执行，杜绝 `&&` 静默吞点击。
+    window.__hostWaiters = [];
+    window.callHost = function (fn) {
+      var b = window.bridge;
+      if (b && document.body.dataset.handshake === 'host-ready') {
+        fn(b);
+        return;
+      }
+      window.__hostWaiters.push(fn);
+    };
+
+    // 🌐 引擎下拉：实时读设置页启用的搜索引擎，选中按 id 联网搜索。
+    // searchProviders 是返回值槽（QWebChannel promise 化），不走 callHost 门面。
+    window.showWebMenu = function (text, anchor) {
+      window.callHost(function (b) {
+        Promise.resolve(b.searchProviders()).then(function (raw) {
+          var list = [];
+          try { list = JSON.parse(raw) || []; } catch (e) {}
+          if (!list.length) { list = [{id: 'google', label: 'Google'}]; }
+          var old = document.getElementById('web-engine-menu');
+          if (old) { old.remove(); }
+          var menu = document.createElement('div');
+          menu.id = 'web-engine-menu';
+          menu.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1px solid #ccc;'
+            + 'border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:4px 0;min-width:120px;';
+          list.forEach(function (p) {
+            var el = document.createElement('button');
+            el.type = 'button';
+            el.textContent = '🌐 ' + p.label;
+            el.style.cssText = 'display:block;width:100%;border:0;background:none;'
+              + 'padding:6px 14px;text-align:left;cursor:pointer;';
+            el.onclick = function () { b.requestWebSearch(p.id, text); menu.remove(); };
+            menu.appendChild(el);
+          });
+          var ax = 12, ay = 40;
+          if (anchor && anchor.getBoundingClientRect) {
+            var r = anchor.getBoundingClientRect();
+            ax = r.left; ay = r.bottom + 2;
+          }
+          menu.style.left = Math.min(ax, window.innerWidth - 140) + 'px';
+          menu.style.top = Math.min(ay, window.innerHeight - 160) + 'px';
+          document.body.appendChild(menu);
+          setTimeout(function () {
+            var close = function (e) {
+              if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('mousedown', close); }
+            };
+            document.addEventListener('mousedown', close);
+          }, 0);
+        });
+      });
+    };
+    window.webMenu = function (inputId) {
+      var el = document.getElementById(inputId);
+      window.showWebMenu(el ? (el.value || '').trim() : '',
+                         document.getElementById('icon-web'));
+    };
+
+    // 顶栏放大镜/回车：把搜索框内容当作一次新查询，和复制一样回到初判页
+    // 重新选查询方式（bridge.requestSearch → app.on_query_submitted → 初判路由）。
+    // 与 🌐（webMenu 引擎联网搜索）区分：requery 不打开外部浏览器。
+    window.requery = function () {
+      var el = document.getElementById('search-input');
+      var text = el ? (el.value || '').trim() : '';
+      if (!text) { return; }
+      window.callHost(function (b) { b.requestSearch(text); });
+    };
+
+    window.toggleCustomInput = function () {
+      var zone = document.getElementById('custom_input');
+      var btn = document.getElementById('category-custom');
+      if (!zone) { return; }
+      zone.hidden = !zone.hidden;
+      if (btn) { btn.setAttribute('aria-expanded', zone.hidden ? 'false' : 'true'); }
+      if (!zone.hidden) {
+        var input = document.getElementById('custom-input');
+        if (input) { input.focus(); }
+      }
+    };
+
+    // 初判页自定义输入：回车（Shift+Enter 换行）或点发送都走这里，与结果页
+    // sendFollowup 语义一致——去空白、空则不发，交给 bridge.submitCustom。
+    window.sendCustom = function () {
+      var input = document.getElementById('custom-input');
+      if (!input) { return; }
+      var text = (input.value || '').trim();
+      if (!text) { return; }
+      window.callHost(function (b) { b.submitCustom(text); });
+    };
+
+    function tile(item, kind) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tile';
+      b.dataset.intent = item.id;
+      b.dataset.kind = kind;
+      b.textContent = item.label;
+      b.onclick = function () {
+        window.callHost(function (b) {
+          if (item.id === 'render.static' || item.id === 'render.interactive') {
+            b.selectFixedTemplate(item.id);
+          } else {
+            b.submitIntent(item.id);
+          }
+        });
+      };
+      return b;
+    }
+    function card(item, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'angle-card';
+      b.dataset.intent = item.id;
+      b.textContent = (idx + 1) + ' ' + item.label;
+      b.onclick = function () {
+        window.callHost(function (b) { if (item.id) { b.submitIntent(item.id); } });
+      };
+      return b;
+    }
+    window.qtFeed = function (payload) {
+      var data = payload || {};
+      if (window.renderTabstrip) { window.renderTabstrip(data.tabs); }
+      document.body.dataset.input_kind = data.input_kind || '';
+      var raw = document.getElementById('raw-text');
+      if (raw) { raw.textContent = data.raw_text || ''; raw.dataset.role = 'raw_text'; }
+      document.title = data.title || '初判页';
+
+      var search = document.getElementById('search-input');
+      // 查询框反映本次真实查询内容（value，不是灰字 placeholder）；
+      // 放大镜/地球/加号都取它的 value，保证检索的是这次查的东西。
+      if (search) {
+        if (data.search_text) { search.value = data.search_text; }
+        if (data.search_placeholder) { search.placeholder = data.search_placeholder; }
+      }
+      var composer = document.getElementById('custom-input');
+      if (composer && data.composer_placeholder) { composer.placeholder = data.composer_placeholder; }
+
+      var current = document.getElementById('category-current');
+      current.textContent = data.current_category || '通用解析';
+
+      var menu = document.getElementById('category-menu');
+      menu.innerHTML = '';
+      (data.categories || []).forEach(function (name, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.category = name;
+        b.textContent = (idx === 0 ? '初判·' : '') + name;
+        b.onclick = function () {
+          current.textContent = name;
+          menu.hidden = true;
+          window.callHost(function (b) { b.selectCategory(name); });
+        };
+        menu.appendChild(b);
+      });
+      menu.hidden = true;
+
+      var cards = document.getElementById('angle-cards');
+      cards.innerHTML = '';
+      (data.angle_cards || []).forEach(function (item, idx) {
+        cards.appendChild(card(item, idx));
+      });
+
+      var rec = document.getElementById('recommended');
+      var oth = document.getElementById('others');
+      if (rec) {
+        rec.innerHTML = '';
+        var head = document.createElement('h3');
+        head.textContent = '推荐';
+        rec.appendChild(head);
+        (data.menu && data.menu.recommended || []).forEach(function (i) {
+          rec.appendChild(tile(i, 'query_methods'));
+        });
+      }
+      oth.innerHTML = '';
+      (data.menu && data.menu.others || []).forEach(function (i) {
+        oth.appendChild(tile(i, 'other_angles'));
+      });
+      (data.zones || []).forEach(function (zone) {
+        var el = document.getElementById(zone.id);
+        if (el) { el.dataset.zone = zone.id; el.dataset.caption = zone.caption; }
+      });
+      document.body.dataset.fed = '1';
+    };
+    try {
+      new QWebChannel(qt.webChannelTransport, function (channel) {
+        window.bridge = channel.objects.bridge;
+        document.body.dataset.channel = '1';
+        document.body.dataset.handshake = 'host-ready';
+        window.bridge.hostReady('detect');
+        window.__hostWaiters.splice(0).forEach(function (fn) { fn(window.bridge); });
+      });
+    } catch (err) {
+      document.body.dataset.channelError = String(err);
+    }
+  </script>
+</body>
+</html>

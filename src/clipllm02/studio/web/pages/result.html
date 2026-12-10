@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>结果页</title>
+<link rel="stylesheet" href="qrc:/vendor/katex.min.css">
+<link rel="stylesheet" href="qrc:/pages/all-styles.css">
+<script src="qrc:/pages/tabstrip.js"></script>
+</head>
+<body data-page="result" data-marker="result-page-ready">
+  <main id="app">
+    <div id="resize-edges" aria-hidden="true">
+      <span class="resize-edge edge-n" data-resize-edge="top"></span>
+      <span class="resize-edge edge-s" data-resize-edge="bottom"></span>
+      <span class="resize-edge edge-w" data-resize-edge="left"></span>
+      <span class="resize-edge edge-e" data-resize-edge="right"></span>
+      <span class="resize-edge corner-nw" data-resize-edge="top-left"></span>
+      <span class="resize-edge corner-ne" data-resize-edge="top-right"></span>
+      <span class="resize-edge corner-sw" data-resize-edge="bottom-left"></span>
+      <span class="resize-edge corner-se" data-resize-edge="bottom-right"></span>
+    </div>
+    <header id="topbar">
+      <span id="drag-handle" title="拖动窗口" aria-label="拖动窗口"></span>
+      <div id="tabstrip" aria-label="标签"></div>
+      <button id="icon-new" type="button" data-action="new" title="新建标签"
+              onclick="window.callHost(function(b){ b.requestNewTab(document.getElementById('search-input').value); })"
+              aria-label="新建标签">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button id="topbar-close" type="button" class="topbar-close" title="关闭窗口"
+              onclick="window.callHost(function(b){ b.closeWindow(); })" aria-label="关闭窗口">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div id="search-row">
+      <div id="search-box">
+        <input id="search-input" type="text" placeholder="输入要查询的内容"
+               onkeydown="if(event.key==='Enter'){window.requery&&window.requery();}">
+        <button id="icon-search" type="button" title="重新查询（回到初判选查询方式）"
+                onclick="window.requery()" aria-label="重新查询">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        </button>
+      </div>
+      <button id="icon-web" type="button" data-action="web" title="联网搜索（选引擎）"
+              onclick="window.webMenu('search-input')" aria-label="联网搜索">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+      </button>
+    </div>
+    <section id="result-fields" data-fields="object/code/html/render_html"></section>
+    <div id="render-host" data-page-layer="page"></div>
+    <div id="fixed-render"></div>
+
+    <section id="followup-thread" data-turns="0" aria-live="polite"></section>
+    <div id="followup-composer">
+      <textarea id="followup-input" rows="2"
+                placeholder="针对这次结果继续追问，可连续提问…"
+                onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();window.sendFollowup();}"></textarea>
+      <button id="followup-send" type="button" title="发送追问"
+              onclick="window.sendFollowup()">➤</button>
+    </div>
+
+    <!-- 功能按钮从视图隐藏（返回初判用 Esc、生图模板未来不走界面），DOM 保留供回归契约。 -->
+    <div class="actions legacy-hidden">
+      <button id="result-web" type="button" title="网页搜索选中文本（选引擎）"
+              onclick="window.showWebMenu(window.selectedText(), this)" aria-label="网页搜索">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
+        <span>网页搜索</span>
+      </button>
+      <button id="result-newtab" type="button" title="新标签打开选中文本"
+              onclick="window.searchSelection('newtab')">＋ 新标签</button>
+      <button id="back-to-detect" type="button"
+              onclick="window.callHost(function(b){ b.backToDetect(); })">返回初判</button>
+      <button id="submit-intent" type="button"
+              onclick="window.callHost(function(b){ b.submitIntent('result-intent'); })">选查询方式</button>
+      <button id="send-config" type="button"
+              onclick="window.callHost(function(b){ b.setConfig('presentation','interactive'); })">保存配置</button>
+      <button id="fixed-static" type="button" data-fixed-template="render.static"
+              onclick="window.callHost(function(b){ b.selectFixedTemplate('render.static'); })">静态图模板</button>
+      <button id="fixed-interactive" type="button" data-fixed-template="render.interactive"
+              onclick="window.callHost(function(b){ b.selectFixedTemplate('render.interactive'); })">交互图模板</button>
+    </div>
+  </main>
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script src="qrc:/vendor/katex.min.js"></script>
+  <script>
+    // 票 40：hostReady 门面（借 ddos-ling 中文规则）——业务调用不直接碰通道。
+    // 页面报到前把调用攒起来，报到后统一执行，杜绝 `&&` 静默吞点击。
+    window.__hostWaiters = [];
+    window.callHost = function (fn) {
+      var b = window.bridge;
+      if (b && document.body.dataset.handshake === 'host-ready') {
+        fn(b);
+        return;
+      }
+      window.__hostWaiters.push(fn);
+    };
+
+    // 结果页追问：输入框常驻；回车（Shift+Enter 换行）或点发送都走这里。
+    // 第一次请求由初判页查询方式触发（JSON 字段模板）；追问走自由输入。
+    window.sendFollowup = function () {
+      var input = document.getElementById('followup-input');
+      var text = (input.value || '').trim();
+      if (!text) { return; }
+      input.value = '';
+      window.callHost(function (b) { b.submitFollowup(text); });
+    };
+
+    // 选中文本取词：去空白，空则不发请求。新标签按钮与右键菜单共用。
+    window.selectedText = function () {
+      var sel = window.getSelection();
+      return sel ? String(sel.toString()).trim() : '';
+    };
+    // 新标签打开选中文本；网页搜索走 showWebMenu（多引擎下拉）。
+    window.searchSelection = function (mode) {
+      var text = window.selectedText();
+      if (!text) { return; }
+      window.callHost(function (b) {
+        if (mode === 'newtab') { b.requestNewTab(text); }
+      });
+    };
+    // 放大镜/回车：把搜索框内容当作一次新查询，重新走「复制初判 → 查询方式路由」。
+    // 与 🌐（webMenu 引擎联网搜索）区分：requery 走 bridge.requestSearch →
+    // app.on_query_submitted → process_text(force_dedup_bypass)，回到初判页重新选查询方式。
+    window.requery = function () {
+      var el = document.getElementById('search-input');
+      var text = el ? (el.value || '').trim() : '';
+      if (!text) { return; }
+      window.callHost(function (b) { b.requestSearch(text); });
+    };
+    // 🌐 取搜索框 value 走引擎下拉（与放大镜 requery 不同）。
+    window.webMenu = function (inputId) {
+      var el = document.getElementById(inputId);
+      window.showWebMenu(el ? (el.value || '').trim() : '',
+                         document.getElementById('icon-web'));
+    };
+    // 🌐 引擎下拉：实时读设置页启用的搜索引擎，选中按 id 联网搜索。
+    // searchProviders 是返回值槽（QWebChannel promise 化），不走 callHost 门面。
+    window.showWebMenu = function (text, anchor) {
+      if (!text) { return; }
+      window.callHost(function (b) {
+        Promise.resolve(b.searchProviders()).then(function (raw) {
+          var list = [];
+          try { list = JSON.parse(raw) || []; } catch (e) {}
+          if (!list.length) { list = [{id: 'google', label: 'Google'}]; }
+          var old = document.getElementById('web-engine-menu');
+          if (old) { old.remove(); }
+          var menu = document.createElement('div');
+          menu.id = 'web-engine-menu';
+          menu.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1px solid #ccc;'
+            + 'border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:4px 0;min-width:120px;';
+          list.forEach(function (p) {
+            var el = document.createElement('button');
+            el.type = 'button';
+            el.textContent = '🌐 ' + p.label;
+            el.style.cssText = 'display:block;width:100%;border:0;background:none;'
+              + 'padding:6px 14px;text-align:left;cursor:pointer;';
+            el.onclick = function () { b.requestWebSearch(p.id, text); menu.remove(); };
+            menu.appendChild(el);
+          });
+          var ax = 12, ay = 40;
+          if (anchor && anchor.getBoundingClientRect) {
+            var r = anchor.getBoundingClientRect();
+            ax = r.left; ay = r.bottom + 2;
+          }
+          menu.style.left = Math.min(ax, window.innerWidth - 140) + 'px';
+          menu.style.top = Math.min(ay, window.innerHeight - 160) + 'px';
+          document.body.appendChild(menu);
+          setTimeout(function () {
+            var close = function (e) {
+              if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('mousedown', close); }
+            };
+            document.addEventListener('mousedown', close);
+          }, 0);
+        });
+      });
+    };
+    // 右键菜单：选中文本后就地弹出——网页搜索（选引擎）+ 新标签打开。
+    document.addEventListener('contextmenu', function (ev) {
+      var text = window.selectedText();
+      if (!text) { return; }  // 没选中文本保留浏览器默认菜单
+      ev.preventDefault();
+      var old = document.getElementById('selection-menu');
+      if (old) { old.remove(); }
+      var menu = document.createElement('div');
+      menu.id = 'selection-menu';
+      menu.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1px solid #ccc;'
+        + 'border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:4px 0;';
+      // 第一项：网页搜索——点开后展开引擎列表（数量随设置页）。
+      var web = document.createElement('button');
+      web.type = 'button';
+      web.textContent = '🌐 网页搜索（选引擎）';
+      web.style.cssText = 'display:block;width:100%;border:0;background:none;'
+        + 'padding:6px 14px;text-align:left;cursor:pointer;';
+      web.onclick = function () {
+        menu.remove();
+        window.showWebMenu(text, {getBoundingClientRect: function () {
+          return {left: ev.clientX, bottom: ev.clientY};
+        }});
+      };
+      menu.appendChild(web);
+      var nt = document.createElement('button');
+      nt.type = 'button';
+      nt.textContent = '＋ 新标签打开';
+      nt.style.cssText = 'display:block;width:100%;border:0;background:none;'
+        + 'padding:6px 14px;text-align:left;cursor:pointer;';
+      nt.onclick = function () { window.searchSelection('newtab'); menu.remove(); };
+      menu.appendChild(nt);
+      menu.style.left = Math.min(ev.clientX, window.innerWidth - 180) + 'px';
+      menu.style.top = Math.min(ev.clientY, window.innerHeight - 120) + 'px';
+      document.body.appendChild(menu);
+      var close = function (e) {
+        if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('mousedown', close); }
+      };
+      setTimeout(function () { document.addEventListener('mousedown', close); }, 0);
+    });
+
+    // KaTeX：把 Python 侧以 raw 模式保留下来的 $...$ / $$...$$ 定界符渲染成
+    // 真排版。只走文本节点，跳过 pre/code 与已渲染的 .katex，避免把代码块、
+    // 表格里的 code/input 字段、价格 "$5" 误当公式。
+    window.renderMath = function (root) {
+      if (!window.katex || !root) { return; }
+      var SKIP = {PRE: 1, CODE: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1};
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          var p = node.parentElement;
+          if (!p || node.nodeValue.indexOf('$') < 0) { return NodeFilter.FILTER_REJECT; }
+          while (p && p !== root) {
+            if (SKIP[p.tagName] || p.classList.contains('katex')) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            p = p.parentElement;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var targets = [];
+      var n;
+      while ((n = walker.nextNode())) { targets.push(n); }
+      // 判定与 Python 侧 _looks_like_math 对齐：含反斜杠命令，或含字母/数学符号。
+      function looksMath(tex) {
+        if (!tex) { return false; }
+        if (/\\/.test(tex)) { return true; }
+        if (/[\u4e00-\u9fff\u3040-\u30ff]/.test(tex) && !/\\/.test(tex)) { return false; }
+        return /[A-Za-z0-9=+\-*/^_()[\]{}<>|]/.test(tex);
+      }
+      targets.forEach(function (node) {
+        var text = node.nodeValue;
+        // $$...$$ 块级优先，再 $...$ 行内；$$ 内不允许换行跨界贪婪。
+        var re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
+        var m, out = '', last = 0, hit = false;
+        while ((m = re.exec(text)) !== null) {
+          var tex = m[1] !== undefined ? m[1] : m[2];
+          var display = m[1] !== undefined;
+          if (!looksMath(tex.trim())) { continue; }
+          out += text.slice(last, m.index);
+          try {
+            out += window.katex.renderToString(tex.trim(), {
+              displayMode: display, throwOnError: false, strict: false
+            });
+          } catch (e) {
+            out += m[0];  // 渲染失败保留原文
+          }
+          last = m.index + m[0].length;
+          hit = true;
+        }
+        if (!hit) { return; }
+        out += text.slice(last);
+        var frag = document.createElement('span');
+        frag.innerHTML = out;
+        node.parentNode.replaceChild(frag, node);
+      });
+    };
+
+    // 宽度不变量：自定义窗口多窄，注入内容都必须收进窗口边界。
+    // CSS 已给表格/代码/图片设了约束，但渲染器会给 th/td 写内联 style，
+    // 且注入时机在 innerHTML 之后——这里在每次喂数据后用内联样式再钉一遍，
+    // 任何特异性/内联样式/窗口缩放都绕不过去。
+    window.enforceFitWidth = function () {
+      var sel = '#result-fields table, .followup-turn table, #fixed-render table, #render-host table';
+      Array.prototype.forEach.call(document.querySelectorAll(sel), function (t) {
+        t.style.tableLayout = 'fixed';
+        t.style.width = '100%';
+        t.style.maxWidth = '100%';
+      });
+      var wrapSel = '#result-fields th, #result-fields td, #result-fields p, #result-fields li,'
+        + '.followup-turn th, .followup-turn td, .followup-turn p, .followup-turn li,'
+        + '#fixed-render th, #fixed-render td, #fixed-render p, #fixed-render li,'
+        + '#result-fields pre, #result-fields code, .followup-turn pre, .followup-turn code';
+      Array.prototype.forEach.call(document.querySelectorAll(wrapSel), function (e) {
+        e.style.overflowWrap = 'anywhere';
+        e.style.wordBreak = 'break-word';
+        e.style.maxWidth = '100%';
+      });
+      Array.prototype.forEach.call(
+        document.querySelectorAll('#result-fields img, .followup-turn img, #render-host img,'
+          + '#result-fields svg, .followup-turn svg, #render-host svg'), function (e) {
+        e.style.maxWidth = '100%';
+        e.style.height = 'auto';
+      });
+      var doc = document.documentElement;
+      document.body.dataset.overflow = (doc.scrollWidth > doc.clientWidth + 1) ? '1' : '0';
+    };
+    window.addEventListener('resize', window.enforceFitWidth);
+
+    // 渲染器产出的是独立文档片段，自带 <style>（body/table/ul 等全局规则）。
+    // innerHTML 注入后这些规则会泄漏到宿主结果页，覆盖全局背景/排版；
+    // 结果页已有自己的 all-styles.css，注入样式一律剥掉。
+    window.dropInjectedStyle = function (root) {
+      if (!root) { return; }
+      Array.prototype.forEach.call(root.querySelectorAll('style'), function (s) {
+        if (s.parentNode) { s.parentNode.removeChild(s); }
+      });
+    };
+
+    window.qtFeed = function (payload) {
+      var data = payload || {};
+      // 顶栏搜索框反映本次查询内容（与初判页一致）；放大镜/🌐/加号取它的 value。
+      var search = document.getElementById('search-input');
+      if (search) {
+        if (data.search_text) { search.value = data.search_text; }
+        if (data.search_placeholder) { search.placeholder = data.search_placeholder; }
+      }
+      if (window.renderTabstrip) { window.renderTabstrip(data.tabs); }
+      var fields = document.getElementById('result-fields');
+      fields.innerHTML = data.fields_html || '';
+      window.dropInjectedStyle(fields);  // 片段自带 <style> 会泄漏全局规则
+      document.body.dataset.fields_kind = data.fields_kind || '';
+      // KaTeX 排版：只对 raw 模式保留下来的定界符生效；unicode 模式的字段卡
+      // 没有 $...$，renderMath 走一遍也不会改动任何内容（安全空操作）。
+      window.renderMath(fields);
+      var fixed = document.getElementById('fixed-render');
+      fixed.innerHTML = data.fixed_error_html || '';
+      window.dropInjectedStyle(fixed);
+      document.body.dataset.fixed_stage = data.fixed_stage || '';
+      var host = document.getElementById('render-host');
+      if (data.chart_code) {
+        // innerHTML 插入的 <script> 不会执行：换成新 script 节点强制运行。
+        // 代码已经过 Python 侧固定格式校验（禁外链/data:），沙箱只放行 qrc。
+        host.innerHTML = data.chart_code;
+        Array.prototype.forEach.call(host.querySelectorAll('script'), function (old) {
+          var script = document.createElement('script');
+          script.textContent = old.textContent;
+          old.parentNode.replaceChild(script, old);
+        });
+        document.body.dataset.chart = 'rendered';
+      } else if (data.fields_kind !== 'chart') {
+        host.innerHTML = '';
+        document.body.dataset.chart = '';
+      }
+
+      var thread = document.getElementById('followup-thread');
+      if (data.reset_thread) {
+        thread.innerHTML = '';
+        thread.dataset.turns = '0';
+        // 新查询回到提问处（等价原生 _render_chat("top")）。
+        window.scrollTo({top: 0, behavior: 'instant'});
+      }
+      if (data.append_turn && data.turn) {
+        var turn = document.createElement('div');
+        turn.className = 'followup-turn';
+        if (data.turn.error) { turn.dataset.error = '1'; }
+        var q = document.createElement('div');
+        q.className = 'question';
+        q.textContent = data.turn.question || '';
+        var a = document.createElement('div');
+        a.className = 'answer';
+        // answer_html 由 Python 侧 gateway.render_response 生成：纯文本已
+        // html.escape，只有它主动构造的标签才进入 here；模型 raw 不直接注入。
+        a.innerHTML = data.turn.answer_html || '';
+        window.dropInjectedStyle(a);  // markdown 回退片段的 <style> 不得泄漏全局
+        window.renderMath(a);   // 追问里若含公式也排版
+        turn.appendChild(q);
+        turn.appendChild(a);
+        thread.appendChild(turn);
+        thread.dataset.turns = String((Number(thread.dataset.turns) || 0) + 1);
+        document.body.dataset.followups = thread.dataset.turns;
+        // 追问发送后保持视口停在输入区域：记下发送前的 scrollY，追加 DOM 后
+        // 原样恢复。此前把本轮问题顶到阅读区顶部，因问题在 thread 末尾，
+        // scrollY 每轮增长、最终停到文档底，用户想回看就得从下往上翻。
+        // 输入框是 sticky 贴底的，发送后用户仍可就地继续输入。同步恢复，
+        // 不用 rAF（隐藏/无头窗口里帧回调会被节流，定位会整段失效）。
+        var keepY = window.scrollY;
+        window.scrollTo({top: keepY, behavior: 'instant'});
+      }
+      if (data.brief_stage) { document.body.dataset.brief_stage = data.brief_stage; }
+      // 每次喂数据后收口：首轮、追问、错误态、图表都走同一道宽度不变量。
+      window.enforceFitWidth();
+      document.body.dataset.fed = '1';
+    };
+    try {
+      new QWebChannel(qt.webChannelTransport, function (channel) {
+        window.bridge = channel.objects.bridge;
+        document.body.dataset.channel = '1';
+        document.body.dataset.handshake = 'host-ready';
+        window.bridge.hostReady('result');
+        window.__hostWaiters.splice(0).forEach(function (fn) { fn(window.bridge); });
+      });
+    } catch (err) {
+      document.body.dataset.channelError = String(err);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://clip-llm.local/schema/settings.schema.json",
+  "title": "clip-llm 0.2 settings",
+  "type": "object",
+  "required": ["version", "trigger_policy"],
+  "properties": {
+    "version": {"type": "integer", "minimum": 2},
+    "description": {"type": "string"},
+    "trigger_policy": {"type": "string", "enum": ["auto", "confirm", "hotkey", "menu"]},
+    "disabled_route_action": {"type": "string", "enum": ["block", "fallback", "hide_from_menu"]},
+    "menu": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "show_disabled_items": {"type": "string", "enum": ["grayed", "hidden", "hidden_in_fold"]},
+        "remember_last_intent": {"type": "boolean"},
+        "default_intent_policy": {"type": "string", "enum": ["last_used", "first", "none"]},
+        "auto_submit": {"type": "boolean"},
+        "free_input_enabled": {"type": "boolean"},
+        "format_toggle_enabled": {"type": "boolean"},
+        "search_buttons_enabled": {"type": "boolean"},
+        "show_copy_route": {"type": "boolean"},
+        "timeout_seconds": {"type": "integer", "minimum": 0}
+      }
+    },
+    "free_input": {
+      "type": "object",
+      "properties": {
+        "mode": {"type": "string", "enum": ["instruction", "prompt"]},
+        "max_chars": {"type": "integer", "minimum": 1},
+        "max_prompt_chars": {"type": "integer", "minimum": 1}
+      }
+    },
+    "formats": {
+      "type": "object",
+      "properties": {
+        "enabled": {"type": "array", "items": {"type": "string", "enum": ["static", "table", "interactive", "annotate"]}},
+        "default": {"type": "string", "enum": ["static", "table", "interactive", "annotate"]}
+      }
+    },
+    "image": {"type": "object"},
+    "image_text_conflict": {"type": "string", "enum": ["image_only", "text_only", "mixed", "ask"]},
+    "modality_window_ms": {"type": "integer", "minimum": 0, "maximum": 5000},
+    "search_default_provider": {"type": "string"},
+    "search_show_inline_buttons": {"type": "boolean"},
+    "search_max_query_chars": {"type": "integer", "minimum": 1, "maximum": 2000},
+    "daily_request_limit": {"type": "integer", "minimum": 0},
+    "thresholds": {"type": "object", "additionalProperties": {"type": "integer"}},
+    "decision_model_instructions": {"type": "string"},
+    "decision_model_categories": {"type": "object", "additionalProperties": {"type": "string"}},
+    "decision_model_config": {"type": "object"},
+    "main_model_config": {"type": "object"},
+    "intents": {"type": "array", "items": {"type": "object"}},
+    "removed_intents": {"type": "array", "items": {"type": "string"}},
+    "other_views": {"type": "array", "items": {"type": "object"}},
+    "routes": {"type": "object", "additionalProperties": {"type": "object"}},
+    "route_prompts": {"type": "object", "additionalProperties": {"type": "string"}},
+    "freeform_template": {
+      "type": "object",
+      "description": "提示词唯一事实源：母模板背景 + variants 覆盖层。结构/约束/呈现只在 fields 定义一次；variants 仅覆盖 prompt/启用字段/写作要求，禁止覆盖结构。",
+      "required": ["prompt", "fields"],
+      "properties": {
+        "prompt": {"type": "string"},
+        "fields": {"type": "array", "items": {"type": "object"}},
+        "sections": {"type": "object", "additionalProperties": {"type": "string"}},
+        "default_fields": {"type": "array", "items": {"type": "string"}},
+        "variants": {
+          "type": "object",
+          "description": "键为 scope（query_method/category/child 三层点分），值为覆盖层。",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "prompt": {"type": ["string", "null"]},
+              "fields": {"type": "array", "items": {"type": "string"}},
+              "sections": {"type": "object", "additionalProperties": {"type": "string"}}
+            }
+          }
+        },
+        "migrated": {"type": "boolean"}
+      }
+    }
+  }
+}

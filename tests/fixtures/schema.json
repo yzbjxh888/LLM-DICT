@@ -1,0 +1,240 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://desk-dict.local/schema/request.schema.json",
+  "title": "桌面词典 通用 JSON 请求契约与字段登记",
+  "description": "schema 是字段名的唯一权威；spec 只引用本文件已登记的标识符。",
+  "type": "object",
+  "required": [
+    "output_contract",
+    "template_declaration",
+    "request_envelope"
+  ],
+  "properties": {
+    "output_contract": {
+      "$ref": "#/$defs/OutputContract"
+    },
+    "template_declaration": {
+      "$ref": "#/$defs/TemplateDeclaration"
+    },
+    "request_envelope": {
+      "$ref": "#/$defs/RequestEnvelope"
+    },
+    "rendered_artifact": {
+      "$ref": "#/$defs/RenderedArtifact"
+    },
+    "storage_record": {
+      "$ref": "#/$defs/StorageRecord"
+    },
+    "clarification_slots": {
+      "$ref": "#/$defs/ClarificationSlots"
+    }
+  },
+  "$defs": {
+    "FieldDescriptor": {
+      "type": "object",
+      "required": ["name", "type"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "字段名，模板按名字声明"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "list", "object", "code", "html"],
+          "description": "字段类型五固定值。来源：ADR-009 决定 1"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type"],
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string", "enum": ["text", "list", "object", "code", "html"] }
+            }
+          },
+          "description": "object 类型字段的子字段清单（字段名+类型），供渲染器展开。来源：ADR-009 决定 3"
+        },
+        "render_html": {
+          "type": "string",
+          "description": "该字段自带的 HTML 片段渲染声明，任意字段可带、机制通用。来源：ADR-009 决定 2 + 授权设定 R11"
+        },
+        "display_instruction": {
+          "type": "string",
+          "description": "每格显示指令，与字段清单分开表达。来源：ADR-009 决定 4"
+        }
+      }
+    },
+    "OutputContract": {
+      "type": "object",
+      "required": [
+        "query_type"
+      ],
+      "properties": {
+        "query_type": {
+          "type": "string",
+          "description": "固定取值，取自模板声明"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldDescriptor"
+          },
+          "description": "字段清单，每项为字段描述对象 name/type/children/render_html/display_instruction。来源：ADR-009 决定 4"
+        },
+        "display_instructions": {
+          "type": "object",
+          "description": "每格显示指令"
+        },
+        "escape_rules": {
+          "type": "object",
+          "description": "反斜杠转义等规则"
+        },
+        "presentation": {
+          "type": "string",
+          "enum": [
+            "json_text",
+            "interactive",
+            "static"
+          ]
+        }
+      }
+    },
+    "TemplateDeclaration": {
+      "type": "object",
+      "required": [
+        "template_id"
+      ],
+      "properties": {
+        "template_id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "includes": {
+          "type": "string"
+        },
+        "vision": {
+          "type": "boolean"
+        },
+        "source_from_decision_model": {
+          "type": "boolean"
+        },
+        "display_instructions": {
+          "type": "object"
+        },
+        "followup_route": {
+          "type": "string"
+        },
+        "storage": {
+          "type": "object"
+        }
+      }
+    },
+    "RequestEnvelope": {
+      "type": "object",
+      "properties": {
+        "input_kind": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image_screenshot"
+          ]
+        },
+        "image_screenshot": {
+          "type": "object"
+        },
+        "text": {
+          "type": "string"
+        },
+        "model_response": {
+          "type": "string"
+        },
+        "template_declaration": {
+          "type": "object"
+        },
+        "mode_detection_prompt": {
+          "type": "string",
+          "description": "按 R9 生成的追问输出模式判定提示词"
+        }
+      }
+    },
+    "RenderedArtifact": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "json_text": {
+          "type": "string"
+        },
+        "presentation": {
+          "type": "string"
+        },
+        "fallback": {
+          "type": "string"
+        }
+      }
+    },
+    "StorageRecord": {
+      "type": "object",
+      "properties": {
+        "note_index": {
+          "type": "string"
+        },
+        "code_file": {
+          "type": "string"
+        },
+        "library_root": {
+          "type": "string"
+        },
+        "query_date": {
+          "type": "string"
+        },
+        "query_summary": {
+          "type": "string"
+        },
+        "query_digest": {
+          "type": "string"
+        },
+        "followup_suffix": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        }
+      }
+    },
+    "ClarificationSlots": {
+      "type": "object",
+      "description": "保留字段槽位，不判语义与取值",
+      "properties": {
+        "whitelist_libraries": {
+          "type": "array",
+          "default": [
+            {
+              "name": "plotly.js",
+              "evidence": "Observed",
+              "source": "jupyter env plotly 7.1.0 bundled plotly.min.js (4815814 bytes)",
+              "closed": "NC-002"
+            }
+          ],
+          "description": "NC-002 结案：本地画图库白名单，逐条带证据标签与出处"
+        },
+        "migration_policy": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

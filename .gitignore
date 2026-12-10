@@ -1,0 +1,32 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+*.deb
+*.zip
+*.tar.gz
+
+# 截图工具测试残留
+/slurp
+
+# 本地配置与密钥：用户配置在 ~/.config/clip-llm02/，不该进仓库
+.env
+.env.*
+*.key
+*.pem
+settings.json
+*.log
+
+# 开发流程制品（交接用，不进发布仓库）
+.factory/
+
+# 本地开发工具配置（agent 专属，不进发布仓库）
+.claude/
+AGENTS.md
+CLAUDE.md
+
+# GitNexus 本地索引
+.gitnexus/

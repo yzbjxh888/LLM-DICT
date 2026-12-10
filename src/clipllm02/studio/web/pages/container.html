@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>渲染容器</title></head>
+<body data-marker="render-container-ready">
+  <div id="render-root"></div>
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script>
+    window.bridge = null;
+    // 票 40：hostReady 门面（借 ddos-ling 中文规则）——业务调用不直接碰通道。
+    // 页面报到前把调用攒起来，报到后统一执行，杜绝 `&&` 静默吞点击。
+    window.__hostWaiters = [];
+    window.callHost = function (fn) {
+      var b = window.bridge;
+      if (b && document.body.dataset.handshake === 'host-ready') {
+        fn(b);
+        return;
+      }
+      window.__hostWaiters.push(fn);
+    };
+
+    // Qt -> 网页：payload = {code: 模型 HTML+JS, libraries: [qrc URL, ...]}
+    // 库清单由 Qt 按白名单派生传进来；容器不认识具体库名，加库只加白名单行。
+    window.qtFeed = function (payload) {
+      var data = payload || {};
+      var root = document.getElementById('render-root');
+      root.innerHTML = '';
+      var host = document.createElement('div');
+      host.id = 'model-output';
+      root.appendChild(host);
+      window.__caseReady = false;
+      window.__caseError = '';
+
+      function injectCode() {
+        host.innerHTML = data.code || '';
+        // innerHTML 插入的 <script> 不会执行，必须重建节点。
+        Array.prototype.forEach.call(host.querySelectorAll('script'), function (old) {
+          var fresh = document.createElement('script');
+          fresh.textContent = old.textContent;
+          old.parentNode.replaceChild(fresh, old);
+        });
+        document.body.dataset.fed = '1';
+      }
+
+      // 库源码由 Qt 从 qrc 读出后注入（本环境 WebEngine 6.8.3 对 qrc: 子资源
+      // 不触发 onload/onerror）。容器只认"已注入的脚本"，不认具体库名。
+      var scripts = data.scripts || [];
+      try {
+        scripts.forEach(function (source) {
+          var tag = document.createElement('script');
+          tag.textContent = source;
+          document.head.appendChild(tag);
+        });
+        injectCode();
+      } catch (err) {
+        window.__caseError = String(err);
+        injectCode();
+      }
+    };
+
+    try {
+      new QWebChannel(qt.webChannelTransport, function (channel) {
+        window.bridge = channel.objects.bridge;
+        document.body.dataset.channel = '1';
+        document.body.dataset.handshake = 'host-ready';
+        window.bridge.hostReady('container');
+        window.__hostWaiters.splice(0).forEach(function (fn) { fn(window.bridge); });
+      });
+    } catch (err) {
+      document.body.dataset.channelError = String(err);
+    }
+  </script>
+</body>
+</html>

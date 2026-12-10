@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>设置页</title>
+<link rel="stylesheet" href="qrc:/pages/all-styles.css">
+<script src="qrc:/pages/tabstrip.js"></script>
+</head>
+<body data-page="settings" data-marker="settings-page-ready">
+  <main id="app">
+    <div id="resize-edges" aria-hidden="true">
+      <span class="resize-edge edge-n" data-resize-edge="top"></span>
+      <span class="resize-edge edge-s" data-resize-edge="bottom"></span>
+      <span class="resize-edge edge-w" data-resize-edge="left"></span>
+      <span class="resize-edge edge-e" data-resize-edge="right"></span>
+      <span class="resize-edge corner-nw" data-resize-edge="top-left"></span>
+      <span class="resize-edge corner-ne" data-resize-edge="top-right"></span>
+      <span class="resize-edge corner-sw" data-resize-edge="bottom-left"></span>
+      <span class="resize-edge corner-se" data-resize-edge="bottom-right"></span>
+    </div>
+    <header id="topbar">
+      <span id="drag-handle" title="拖动窗口" aria-label="拖动窗口"></span>
+      <div id="tabstrip" aria-label="标签"></div>
+      <button id="topbar-close" type="button" class="topbar-close" title="关闭窗口"
+              onclick="window.callHost(function(b){ b.closeWindow(); })" aria-label="关闭窗口">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <h1>设置页</h1>
+    <p id="qt-data">等待 Qt 喂数据…</p>
+    <p id="settings-status" role="status"></p>
+    <nav id="settings-pages"></nav>
+    <div id="settings-framework"></div>
+    <section id="fixed-render-templates" data-readonly="1">
+      <h2>固定出图模板（出厂内置，只读）</h2>
+      <div data-fixed-template="render.static" data-presentation="static"
+           data-library="ECharts" data-editable="0">静态图 — ECharts + DOM 截图（不可编辑）</div>
+      <div data-fixed-template="render.interactive" data-presentation="interactive"
+           data-library="plotly.js" data-editable="0">交互图 — plotly.js 可拖动旋转（不可编辑）</div>
+    </section>
+    <div id="settings-actions">
+      <button id="settings-reset" type="button" title="恢复最初设置（保留密钥）">恢复最初设置</button>
+      <button id="settings-cancel" type="button" title="丢弃未保存改动">取消</button>
+      <button id="settings-apply" type="button" title="保存但不关闭">保存设置</button>
+      <button id="settings-confirm" type="button" title="保存并关闭">确认</button>
+    </div>
+  </main>
+  <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script>
+    // 票 40：hostReady 门面——业务调用不直接碰通道，报到前攒起来。
+    window.__hostWaiters = [];
+    window.callHost = function (fn) {
+      var b = window.bridge;
+      if (b && document.body.dataset.handshake === 'host-ready') { fn(b); return; }
+      window.__hostWaiters.push(fn);
+    };
+    // 票 45：返回值槽经 callHost 包装成 Promise（QWebChannel 本身会 promise 化
+    // @Slot 的返回值，这里只负责等握手；await 即可拿结构化结果）。
+    window.callSlotResult = function (slotName, args) {
+      return new Promise(function (resolve) {
+        window.callHost(function (b) {
+          var fn = b[slotName];
+          if (typeof fn !== 'function') { resolve(null); return; }
+          try { resolve(fn.apply(b, args || [])); }
+          catch (err) { resolve(null); }
+        });
+      });
+    };
+    function callSlot(slotName, args) {
+      window.callHost(function (b) {
+        var fn = b[slotName];
+        if (typeof fn !== 'function') { setStatus('桥接槽未实现：' + slotName); return; }
+        fn.apply(b, args || []);
+      });
+    }
+    function setStatus(text) {
+      document.getElementById('settings-status').textContent = text || '';
+    }
+    function emitChange(page, name, value) {
+      window.callHost(function (b) { b.changeSetting(page, name, value); });
+    }
+
+    var selectedItem = {};   // kind -> id
+    var queryGroups = [];    // 类别 -> 查询方式 分组（只读快照）
+    var selectedGroup = '';  // 当前选中的类别 id
+    var currentPage = '';    // 票 45：当前标签，qtFeed 重喂后要保持
+    var feedPages = [];      // 最近一次 payload.pages
+    var feedContainers = {};
+    var feedRoutes = [];
+    var feedFieldLib = [];
+    var feedMotherFields = {};   // Task 8：背景全量字段描述符（按 name 索引）
+    var feedVariants = {};       // Task 8：全部作用域覆盖层
+    var feedEffective = {};      // Task 8：默认作用域有效模板（仅兜底展示）
+    var ITEM_PAGE = {
+      category: '拦截', rule: '拦截', intent: '查询方式',
+      view: '其他视角', provider: '搜索', route: '提示词模板', field: '提示词模板',
+      existing_field: '提示词模板', new_field: '提示词模板'
+    };
+    var CONTAINER_KIND = {
+      category_cards: 'category', policy_cards: 'rule', prompt_tree: 'intent',
+      other_view_list: 'view', provider_table: 'provider'
+    };
+    var CONTAINER_ID = {
+      category_cards: 'category-cards', policy_cards: 'rule-cards',
+      prompt_tree: 'query-tree', other_view_list: 'other-view-list',
+      provider_table: 'provider-table'
+    };
+
+    // 按 spec.kind 渲染真控件；每个控件都带 data-name/data-page/data-kind/data-filled。
+    function fillControl(page, spec) {
+      var el, value = spec.value == null ? '' : String(spec.value);
+      if (spec.kind === 'QLabel') {
+        el = document.createElement('p');
+        el.className = 'setting-label';
+        el.textContent = value || spec.label || '';
+      } else if (spec.kind === 'QCheckBox' || spec.kind === 'QRadioButton') {
+        el = document.createElement('input');
+        el.type = 'checkbox';
+        el.checked = value.toLowerCase() === 'true';
+        if (spec.kind === 'QRadioButton') {
+          el.dataset.group = 'short_source';
+          el.dataset.radioValue = spec.radio_value || 'true';
+        }
+      } else if (spec.kind === 'QSpinBox') {
+        el = document.createElement('input');
+        el.type = 'number';
+        if (typeof spec.min === 'number') { el.min = String(spec.min); }
+        if (typeof spec.max === 'number') { el.max = String(spec.max); }
+        el.value = value;
+      } else if (spec.kind === 'QComboBox') {
+        el = document.createElement('select');
+        var options = spec.options || [], hasValue = false;
+        options.forEach(function (opt) {
+          var option = document.createElement('option');
+          option.value = String(opt.value == null ? '' : opt.value);
+          option.textContent = String(opt.label == null ? option.value : opt.label);
+          el.appendChild(option);
+          if (option.value === value) { hasValue = true; }
+        });
+        if (!hasValue && value !== '') {
+          var extra = document.createElement('option');
+          extra.value = value; extra.textContent = value;
+          el.appendChild(extra);
+        }
+        el.value = value;
+      } else if (spec.kind === 'QPlainTextEdit' ||
+                 (spec.kind === 'QLineEdit' && value.length > 120)) {
+        el = document.createElement('textarea');
+        el.rows = spec.kind === 'QPlainTextEdit' ? 4 : 2;
+        el.value = value;
+      } else if (spec.kind === 'QPushButton') {
+        el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = spec.label || spec.name || '';
+        if (spec.name === 'add_intent_button') {
+          el.textContent = '＋ 在当前类别下新增';
+        }
+      } else if (spec.kind === 'QWidget' || spec.kind === 'QTableWidget' ||
+                 spec.kind === 'QTreeWidget' || spec.kind === 'QListWidget') {
+        el = document.createElement('div');
+        el.className = 'setting-container';
+      } else {
+        el = document.createElement('input');
+        el.type = 'text';
+        el.value = value;
+        if (spec.kind === 'QKeySequenceEdit') {
+          el.placeholder = '如 Ctrl+Alt+S'; el.dataset.keyseq = '1';
+        }
+      }
+      el.dataset.name = spec.name;
+      el.dataset.page = page;
+      el.dataset.kind = spec.kind;
+      el.dataset.filled = '1';
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
+        el.addEventListener('change', function () {
+          var changed = value;
+          if (el.type === 'checkbox') {
+            changed = el.dataset.kind === 'QRadioButton'
+              ? (el.checked ? (el.dataset.radioValue || 'true') : '')
+              : String(el.checked);
+            if (el.checked && el.dataset.kind === 'QRadioButton') {
+              Array.prototype.forEach.call(
+                document.querySelectorAll('[data-kind="QRadioButton"][data-group="' +
+                                           el.dataset.group + '"]'),
+                function (other) { if (other !== el) { other.checked = false; } });
+            }
+          } else { changed = el.value; }
+          emitChange(page, spec.name, changed);
+          if (spec.name === 'route_combo' && changed) {
+            onRouteSelected(changed);
+          }
+          // 用户 2026-12-07 定稿：提示词模板位由用户自己选，不随生图模板联动改写。
+          // 此前联动把 template_route 也设成 gen.static（派生 id 从未落盘），
+          // 导致第一段 compose_prompt 抛"主路由不存在"并回落本地抽数——即
+          // "组装没成功"。第一段提示词取用户所选模板的编辑正文，第二段用固定
+          // 模板；两者各管一段，不再配对。
+          if (spec.name === 'intent_render_combo' && String(changed || '').indexOf('gen.') === 0) {
+            var label = el.options && el.selectedIndex >= 0
+              ? el.options[el.selectedIndex].text : changed;
+            setStatus('已选生图模板「' + label + '」：发送时第一段用你在提示词页'
+              + '为模板写的提示词请求模型，第二段把返回内容交给该模板出图；'
+              + '任一步失败会显示原因，不铺空白页。');
+          }
+        });
+      } else if (el.tagName === 'BUTTON') {
+        el.addEventListener('click', function () { onSpecButton(page, spec, el); });
+      }
+      return el;
+    }
+
+    function controlRow(page, spec) {
+      var el = fillControl(page, spec);
+      if (spec.kind === 'QLabel' || spec.kind === 'QWidget' ||
+          spec.kind === 'QTableWidget' || spec.kind === 'QTreeWidget' ||
+          spec.kind === 'QListWidget' || spec.kind === 'QPushButton') {
+        return el;
+      }
+      var row = document.createElement('div');
+      row.className = 'control-row';
+      var label = document.createElement('label');
+      label.textContent = spec.label || spec.name;
+      row.appendChild(label); row.appendChild(el);
+      return row;
+    }
+
+    function selectItem(kind, itemId, host, group, anchorCard) {
+      if (!itemId) { return; }
+      selectedItem[kind] = itemId;
+      if (kind === 'intent' && group) { selectedItem.intent_group = group; }
+      Array.prototype.forEach.call(host.children, function (child) {
+        child.classList.toggle('selected', child.dataset.itemId === itemId);
+      });
+      emitChange(ITEM_PAGE[kind] || 'settings', '__selected_item_id', itemId);
+      // 查询方式编辑表单移动到当前条目正下方，不再固定堆在页面末尾。
+      if (kind === 'intent') {
+        fillIntentForm(itemId);
+        showIntentEditor(anchorCard, itemId);
+      }
+    }
+
+    function makeItemCard(item, kind, itemClass, host) {
+      var card = document.createElement('div');
+      card.className = itemClass;
+      card.dataset.itemId = item.id || '';
+      card.dataset.kind = kind;
+      var label = document.createElement('span');
+      label.className = 'item-label';
+      label.textContent = item.label || item.id || '';
+      card.appendChild(label);
+      if (item.group) {
+        var group = document.createElement('span');
+        group.className = 'item-group'; group.textContent = item.group;
+        card.appendChild(group);
+      }
+      if (item.description) {
+        var desc = document.createElement('span');
+        desc.className = 'item-desc'; desc.textContent = item.description;
+        card.appendChild(desc);
+      }
+      var edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'item-edit'; edit.textContent = '编辑';
+      edit.addEventListener('click', function (event) {
+        event.stopPropagation();
+        selectItem(kind, item.id, host, item.group, card);
+        if (kind === 'category' || kind === 'rule') { openEditor(kind, item, card); }
+      });
+      card.appendChild(edit);
+      var remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'item-delete'; remove.textContent = '删除';
+      remove.disabled = !!item.locked;
+      remove.title = item.locked ? '内置条目不可删除' : '删除该条目';
+      remove.addEventListener('click', function (event) {
+        event.stopPropagation();
+        if (!item.locked && item.id) {
+          callSlot('removeSettingItem', [kind, item.id]);
+          callSlot('requestSettingsRefresh', []);
+        }
+      });
+      card.appendChild(remove);
+      card.addEventListener('click', function () {
+        selectItem(kind, item.id, host, item.group, card);
+        // 类别和规则卡片采用「点击即展开」；其他条目按各自的数据表单编辑。
+        if (kind === 'category' || kind === 'rule') {
+          openEditor(kind, item, card);
+        }
+      });
+      return card;
+    }
+
+    // 类别/规则编辑器插入触发卡片之后，避免编辑区域跑到页面末尾。
+    function openEditor(kind, item, anchorCard) {
+      var host = document.querySelector('.settings-page:not([hidden])');
+      if (!host) { return; }
+      var old = host.querySelector('.inline-editor.open');
+      if (old) {
+        var same = old.dataset.editorKind === kind && old.dataset.editorId === (item.id || '')
+          && old.previousElementSibling === anchorCard;
+        old.classList.remove('open'); old.remove();
+        if (same) { return; }
+      }
+      var box = document.createElement('div');
+      box.className = 'inline-editor open';
+      box.dataset.editorKind = kind;
+      box.dataset.editorId = item.id || '';
+      var heading = document.createElement('div');
+      heading.className = 'inline-editor-heading';
+      heading.textContent = kind === 'category' ? '编辑类别' : '编辑规则';
+      box.appendChild(heading);
+      var specs = [];
+      if (kind === 'category') {
+        specs = [
+          {key:'name', label:'类别名', value:item.name || item.label || ''},
+          {key:'description', label:'判别描述', value:item.description || ''}
+        ];
+      } else if (kind === 'rule') {
+        specs = [
+          {key:'detector', label:'命中方式', value:item.detector || 'regex',
+           options:['regex','feature','threshold','quota','dedup']},
+          {key:'pattern', label:'正则', value:item.pattern || ''},
+          {key:'feature', label:'特征', value:item.feature || ''},
+          {key:'description', label:'说明', value:item.description || ''}
+        ];
+      } else {
+        selectItem(kind, item.id, anchorCard && anchorCard.parentElement, item.group, anchorCard);
+        return;
+      }
+      specs.forEach(function (spec) {
+        var row = document.createElement('div'); row.className = 'control-row';
+        var lab = document.createElement('label'); lab.textContent = spec.label;
+        var input;
+        if (spec.options) {
+          input = document.createElement('select');
+          spec.options.forEach(function (optionValue) {
+            var opt = document.createElement('option');
+            opt.value = optionValue; opt.textContent = optionValue;
+            input.appendChild(opt);
+          });
+          input.value = spec.value;
+        } else {
+          input = document.createElement('input'); input.type = 'text';
+          input.value = spec.value;
+        }
+        input.dataset.editKey = spec.key;
+        row.appendChild(lab); row.appendChild(input); box.appendChild(row);
+      });
+      var actions = document.createElement('div'); actions.className = 'editor-actions';
+      var cancel = document.createElement('button'); cancel.type = 'button';
+      cancel.textContent = '取消';
+      cancel.onclick = function () { box.classList.remove('open'); box.remove(); };
+      var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '保存修改';
+      ok.className = 'primary';
+      ok.onclick = function () {
+        var payload = {};
+        Array.prototype.forEach.call(box.querySelectorAll('[data-edit-key]'), function (input) {
+          payload[input.dataset.editKey] = input.value;
+        });
+        if (kind === 'category') { payload.label = payload.name; }
+        callSlot('updateSettingItem', [kind, item.id, JSON.stringify(payload)]);
+        callSlot('requestSettingsRefresh', []);
+        box.classList.remove('open'); box.remove();
+      };
+      actions.appendChild(cancel); actions.appendChild(ok); box.appendChild(actions);
+      if (anchorCard && anchorCard.parentNode) {
+        anchorCard.insertAdjacentElement('afterend', box);
+      } else {
+        host.appendChild(box);
+      }
+    }
+
+    // 查询方式字段是原有控件节点，只移动容器，不复制 DOM，保留 data-name 和事件绑定。
+    function setupIntentEditor(section) {
+      var tree = section.querySelector('[data-name="prompt_tree"]');
+      if (!tree || section.querySelector('#intent-editor-panel')) { return; }
+      var panel = document.createElement('section');
+      panel.id = 'intent-editor-panel';
+      panel.className = 'intent-editor-panel';
+      panel.hidden = true;
+      var head = document.createElement('div');
+      head.className = 'intent-editor-head';
+      var title = document.createElement('strong');
+      title.className = 'intent-editor-title';
+      title.textContent = '查询方式设置';
+      var close = document.createElement('button');
+      close.type = 'button'; close.className = 'intent-editor-close';
+      close.textContent = '收起';
+      close.onclick = function () { panel.hidden = true; };
+      head.appendChild(title); head.appendChild(close); panel.appendChild(head);
+      var hint = document.createElement('p');
+      hint.className = 'intent-editor-hint';
+      hint.textContent = '正在编辑所选查询方式。修改后使用页面底部的保存按钮提交。';
+      panel.appendChild(hint);
+      var candidates = Array.prototype.slice.call(section.children);
+      candidates.forEach(function (node) {
+        var name = node.dataset && node.dataset.name;
+        var control = node.querySelector && node.querySelector('[data-name]');
+        var controlName = name || (control && control.dataset.name) || '';
+        if (controlName.indexOf('intent_') === 0 || controlName === 'editor_title') {
+          panel.appendChild(node);
+        }
+      });
+      tree.insertAdjacentElement('afterend', panel);
+    }
+
+    function showIntentEditor(anchorCard, itemId) {
+      var panel = document.getElementById('intent-editor-panel');
+      if (!panel || !anchorCard || !anchorCard.parentNode) { return; }
+      var title = panel.querySelector('.intent-editor-title');
+      if (title) { title.textContent = '编辑：' + (anchorCard.querySelector('.item-label') || {}).textContent; }
+      panel.dataset.itemId = itemId || '';
+      panel.hidden = false;
+      anchorCard.insertAdjacentElement('afterend', panel);
+    }
+
+    function renderContainer(section, name, items, itemClass) {
+      var host = section.querySelector('[data-name="' + name + '"]');
+      if (!host) { return; }
+      var kind = CONTAINER_KIND[name] || '';
+      host.innerHTML = '';
+      (items || []).forEach(function (item) {
+        host.appendChild(makeItemCard(item, kind, itemClass, host));
+      });
+    }
+
+    function renderQueryItems(host, items) {
+      // 切换类别会重建卡片列表；先保留编辑面板节点，避免已移动到卡片下方后被 innerHTML 清掉。
+      var editor = host.querySelector('#intent-editor-panel');
+      if (editor) { editor.hidden = true; }
+      host.innerHTML = '';
+      (items || []).forEach(function (item) {
+        host.appendChild(makeItemCard(item, 'intent', 'tree-item', host));
+      });
+      if (!(items || []).length) {
+        var empty = document.createElement('p');
+        empty.className = 'query-empty';
+        empty.textContent = '该类别下暂无查询方式，点「＋ 在当前类别下新增」添加。';
+        host.appendChild(empty);
+      }
+      if (editor) { host.appendChild(editor); }
+    }
+
+    // 决策模型类别 -> 查询方式 两级树。
+    function renderQueryTree(section, groups, flatItems) {
+      var host = section.querySelector('[data-name="prompt_tree"]');
+      if (!host) { return; }
+      queryGroups = (groups && groups.length)
+        ? groups : [{id: '', label: '（未分组）', items: flatItems || []}];
+      var ids = queryGroups.map(function (g) { return g.id; });
+      if (ids.indexOf(selectedGroup) < 0) {
+        selectedGroup = ids.length ? ids[0] : '';
+      }
+      selectedItem.intent_group = selectedGroup;
+      host.innerHTML = '';
+      host.classList.add('query-tree');
+      var side = document.createElement('div'); side.className = 'query-groups';
+      var list = document.createElement('div'); list.className = 'query-items';
+      queryGroups.forEach(function (g) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'query-group';
+        b.dataset.queryGroup = g.id;
+        b.textContent = g.label + '（' + ((g.items || []).length) + '）';
+        b.classList.toggle('selected', g.id === selectedGroup);
+        b.onclick = function () {
+          selectedGroup = g.id; selectedItem.intent_group = g.id;
+          Array.prototype.forEach.call(side.children, function (other) {
+            other.classList.toggle('selected', other.dataset.queryGroup === g.id);
+          });
+          renderQueryItems(list, g.items);
+        };
+        side.appendChild(b);
+      });
+      var chosen = null;
+      queryGroups.forEach(function (g) { if (g.id === selectedGroup) { chosen = g; } });
+      host.appendChild(side); host.appendChild(list);
+      renderQueryItems(list, chosen ? chosen.items : []);
+    }
+
+    // 票 45：提示词页——选中模板后重建字段卡 + 数量 + 高级 JSON 回填。
+    function onRouteSelected(routeId) {
+      selectedItem.route = routeId;
+      emitChange('提示词模板', '__selected_item_id', routeId);
+      renderFieldCards(routeId);
+      window.callSlotResult('getRouteJson', [routeId]).then(function (txt) {
+        var box = document.querySelector('.settings-page[data-page="提示词模板"] .advanced-box[data-advanced="route"] textarea');
+        if (box && txt) { box.value = txt; }
+      });
+    }
+
+    // ---------- Task 8：B 档字段编辑器（背景隐藏，只编辑有效模板） ----------
+    var TYPE_OPTIONS_B = ['text', 'list', 'object', 'code', 'html'];
+    var RENDER_PRESETS = ['', 'text', 'markdown', 'table', 'definition', 'code', 'html'];
+    var SOFT_NOTE = '仅提示词语义，未被服务商强制（边界见 Task 10 探针）';
+
+    function fieldScope(routeId) { return 'query_method:' + (routeId || ''); }
+
+    function makeSelect(options, value, cls) {
+      var sel = document.createElement('select');
+      if (cls) { sel.className = cls; }
+      options.forEach(function (o) {
+        var opt = document.createElement('option');
+        opt.value = o; opt.textContent = o || '（默认）';
+        if (o === value) { opt.selected = true; }
+        sel.appendChild(opt);
+      });
+      return sel;
+    }
+
+    function fieldModal(title, anchor) {
+      var old = document.querySelector('.field-modal');
+      if (old && old.parentNode) { old.parentNode.removeChild(old); }
+      var wrap = document.createElement('div');
+      wrap.className = 'field-modal open'; wrap.dataset.fieldModal = '1';
+      var box = document.createElement('div');
+      var h = document.createElement('h3'); h.textContent = title; box.appendChild(h);
+      wrap.appendChild(box);
+      // 编辑面板在触发按钮下方展开，不再覆盖整页或漂到页面底部。
+      if (anchor && anchor.parentNode) { anchor.insertAdjacentElement('afterend', wrap); }
+      else {
+        var host = document.querySelector('.settings-page:not([hidden])');
+        (host || document.getElementById('app')).appendChild(wrap);
+      }
+      return {wrap: wrap, box: box};
+    }
+
+    function closeFieldModal() {
+      var modal = document.querySelector('.field-modal');
+      if (modal && modal.parentNode) { modal.parentNode.removeChild(modal); }
+    }
+
+    // “使用现有字段”：左列是背景里尚未启用的字段，右列是当前模板已启用的字段。
+    function openFieldPicker(routeId, anchor) {
+      var modal = fieldModal('使用现有字段（只勾选启用，不复制字段定义）', anchor);
+      modal.wrap.dataset.fieldPicker = '1';
+      var cols = document.createElement('div'); cols.className = 'field-picker';
+      var left = document.createElement('div');
+      var right = document.createElement('div');
+      var lh = document.createElement('h4'); lh.textContent = '背景字段（可勾选）';
+      var rh = document.createElement('h4'); rh.textContent = '当前模板已启用';
+      left.appendChild(lh); right.appendChild(rh);
+      var enabled = [];
+      feedRoutes.forEach(function (r) {
+        if (r.id === routeId) { enabled = r.fields || []; }
+      });
+      var options = [];
+      Object.keys(feedMotherFields).sort().forEach(function (name) {
+        if (enabled.indexOf(name) < 0) { options.push(name); }
+      });
+      if (!options.length) {
+        var none = document.createElement('p'); none.className = 'query-empty';
+        none.textContent = '背景字段已全部启用'; left.appendChild(none);
+      }
+      options.forEach(function (name) {
+        var lab = document.createElement('label'); lab.className = 'field-option';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.value = name; cb.dataset.pickField = name;
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(' ' + name + ' '));
+        var small = document.createElement('small');
+        small.textContent = (feedMotherFields[name] || {}).type || 'text';
+        lab.appendChild(small);
+        left.appendChild(lab);
+      });
+      enabled.forEach(function (name) {
+        var p = document.createElement('div'); p.className = 'field-option';
+        p.textContent = '✓ ' + name; right.appendChild(p);
+      });
+      cols.appendChild(left); cols.appendChild(right); modal.box.appendChild(cols);
+      var actions = document.createElement('div'); actions.className = 'editor-actions';
+      var cancel = document.createElement('button'); cancel.type = 'button';
+      cancel.textContent = '取消'; cancel.onclick = closeFieldModal;
+      var ok = document.createElement('button'); ok.type = 'button';
+      ok.textContent = '启用选中'; ok.dataset.confirmFieldPicker = '1';
+      ok.onclick = function () {
+        var picked = Array.prototype.slice.call(
+          modal.box.querySelectorAll('input[data-pick-field]:checked'));
+        if (!picked.length) { setStatus('请先勾选字段'); return; }
+        picked.forEach(function (cb) {
+          callSlot('addSettingItem', ['existing_field', JSON.stringify({
+            route_id: routeId, scope: fieldScope(routeId), field_id: cb.value})]);
+        });
+        closeFieldModal(); callSlot('requestSettingsRefresh', []);
+      };
+      actions.appendChild(cancel); actions.appendChild(ok);
+      modal.box.appendChild(actions);
+    }
+
+    // “自建字段”：一份完整 FieldDescriptor，结构/写作/呈现/约束分层填写。
+    function openFieldDesigner(routeId, anchor) {
+      var modal = fieldModal('新建字段（一次定义到背景，当前模板自动启用）', anchor);
+      modal.wrap.dataset.fieldDesigner = '1';
+      var grid = document.createElement('div'); grid.className = 'constraint-grid';
+      function row(label, control, hint) {
+        var l = document.createElement('label'); l.textContent = label;
+        grid.appendChild(l); grid.appendChild(control);
+        if (hint) {
+          var h = document.createElement('span'); h.className = 'soft-warning';
+          h.textContent = hint; grid.appendChild(document.createElement('span'));
+          grid.appendChild(h);
+        }
+      }
+      var name = document.createElement('input');
+      name.dataset.fieldInput = 'name'; name.placeholder = '英文，如 key_points';
+      row('字段名', name);
+      var type = makeSelect(TYPE_OPTIONS_B, 'text', 'field-type-select');
+      type.dataset.fieldInput = 'type'; type.dataset.fieldId = name.value;
+      row('数据类型', type);
+      var instruction = document.createElement('textarea'); instruction.rows = 2;
+      instruction.dataset.fieldInput = 'display_instruction';
+      instruction.placeholder = '让模型写什么（写作语义）';
+      row('写作要求', instruction);
+      var render = makeSelect(RENDER_PRESETS, '', 'field-render-select');
+      render.dataset.fieldInput = 'render_html';
+      row('呈现方式', render);
+      var items = document.createElement('textarea'); items.rows = 2;
+      items.dataset.fieldInput = 'items'; items.placeholder = 'list 元素的 JSON Schema 片段';
+      row('items（数组元素）', items);
+      var enumBox = document.createElement('textarea'); enumBox.rows = 2;
+      enumBox.dataset.fieldInput = 'enum'; enumBox.placeholder = '每行一个取值';
+      row('enum（枚举）', enumBox, SOFT_NOTE);
+      var required = document.createElement('input');
+      required.dataset.fieldInput = 'required'; required.placeholder = '子字段名，逗号分隔';
+      row('required（必填）', required, SOFT_NOTE);
+      var minLen = document.createElement('input'); minLen.type = 'number'; minLen.min = '0';
+      minLen.dataset.fieldInput = 'minLength';
+      row('minLength（最短）', minLen, SOFT_NOTE);
+      var kidsHost = document.createElement('div'); kidsHost.className = 'child-tree';
+      kidsHost.dataset.childrenHost = '1';
+      var kidsLabel = document.createElement('label'); kidsLabel.textContent = '子字段（可递归）';
+      grid.appendChild(kidsLabel); grid.appendChild(kidsHost);
+      modal.box.appendChild(grid);
+      var addChild = document.createElement('button'); addChild.type = 'button';
+      addChild.textContent = '＋ 子字段'; addChild.dataset.addChild = '1';
+      addChild.onclick = function () {
+        kidsHost.appendChild(makeChildRow({name: '', type: 'text'}));
+      };
+      modal.box.appendChild(addChild);
+      var actions = document.createElement('div'); actions.className = 'editor-actions';
+      var cancel = document.createElement('button'); cancel.type = 'button';
+      cancel.textContent = '取消'; cancel.onclick = closeFieldModal;
+      var ok = document.createElement('button'); ok.type = 'button';
+      ok.textContent = '创建字段'; ok.dataset.confirmFieldDesigner = '1';
+      ok.onclick = function () {
+        var fid = name.value.trim();
+        if (!fid) { setStatus('字段名不能为空'); return; }
+        var desc = collectDescriptor(modal.box, fid);
+        callSlot('addSettingItem', ['new_field', JSON.stringify({
+          route_id: routeId, scope: fieldScope(routeId), field_id: fid,
+          descriptor: JSON.stringify(desc)})]);
+        closeFieldModal(); callSlot('requestSettingsRefresh', []);
+      };
+      actions.appendChild(cancel); actions.appendChild(ok);
+      modal.box.appendChild(actions);
+    }
+
+    // 只读“解析后有效模板”——背景藏起来之后，排错必须能看到真正发出去的东西。
+    function openEffectiveView(anchor) {
+      var modal = fieldModal('解析后有效模板（只读，排错用）', anchor);
+      modal.wrap.dataset.effectiveView = '1';
+      var pre = document.createElement('pre');
+      pre.textContent = JSON.stringify(feedEffective, null, 2);
+      modal.box.appendChild(pre);
+      var hint = document.createElement('p'); hint.className = 'soft-warning';
+      hint.textContent = '此处显示默认作用域。切换模板后可用 getEffectiveTemplate 查看该作用域。';
+      modal.box.appendChild(hint);
+      var close = document.createElement('button'); close.type = 'button';
+      close.textContent = '关闭'; close.onclick = closeFieldModal;
+      modal.box.appendChild(close);
+      var scope = fieldScope(selectedItem.route || '');
+      if (scope !== 'query_method:') {
+        window.callSlotResult('getEffectiveTemplate', [scope]).then(function (txt) {
+          try {
+            var obj = JSON.parse(txt || '{}');
+            if (obj && obj.fields) { pre.textContent = JSON.stringify(obj, null, 2); }
+          } catch (err) { /* 保留默认视图 */ }
+        });
+      }
+    }
+
+    function makeChildRow(child) {
+      var row = document.createElement('div'); row.className = 'child-row';
+      row.dataset.childRow = '1';
+      var n = document.createElement('input'); n.className = 'child-name';
+      n.value = child.name || ''; n.placeholder = '子字段名';
+      var t = makeSelect(TYPE_OPTIONS_B, child.type || 'text', 'child-type');
+      var d = document.createElement('input'); d.className = 'child-desc';
+      d.value = child.display_instruction || ''; d.placeholder = '写作要求';
+      var add = document.createElement('button'); add.type = 'button';
+      add.textContent = '＋子级'; add.dataset.addGrandchild = '1';
+      var kids = document.createElement('div'); kids.className = 'child-tree';
+      buildChildEditor(child.children || [], kids);
+      add.onclick = function () {
+        kids.appendChild(makeChildRow({name: '', type: 'text'}));
+      };
+      var del = document.createElement('button'); del.type = 'button';
+      del.textContent = '×'; del.dataset.deleteChild = '1';
+      del.onclick = function () {
+        if (row.parentNode) { row.parentNode.removeChild(row); }
+      };
+      row.appendChild(n); row.appendChild(t); row.appendChild(d);
+      row.appendChild(add); row.appendChild(del); row.appendChild(kids);
+      return row;
+    }
+
+    function buildChildEditor(children, host) {
+      // 只清空容器，不注入不可信 HTML；子节点一律用 DOM API 构造。
+      while (host.firstChild) { host.removeChild(host.firstChild); }
+      (children || []).forEach(function (child) {
+        host.appendChild(makeChildRow(child));
+      });
+    }
+
+    function collectChildren(host) {
+      var out = [];
+      Array.prototype.forEach.call(host.children, function (row) {
+        if (!row.classList || !row.classList.contains('child-row')) { return; }
+        var n = row.querySelector('.child-name');
+        var t = row.querySelector('.child-type');
+        var d = row.querySelector('.child-desc');
+        var name = n ? n.value.trim() : '';
+        if (!name) { return; }
+        var child = {name: name, type: t ? t.value : 'text'};
+        if (d && d.value.trim()) { child.display_instruction = d.value.trim(); }
+        var kids = collectChildren(row.querySelector('.child-tree'));
+        if (kids.length) { child.children = kids; }
+        out.push(child);
+      });
+      return out;
+    }
+
+    function collectDescriptor(root, name) {
+      function val(key) {
+        var el = root.querySelector('[data-field-input="' + key + '"]');
+        return el ? el.value : '';
+      }
+      var desc = {name: name, type: val('type') || 'text'};
+      var instruction = val('display_instruction').trim();
+      if (instruction) { desc.display_instruction = instruction; }
+      var render = val('render_html');
+      if (render) { desc.render_html = render; }
+      var items = val('items').trim();
+      if (items) {
+        try { desc.items = JSON.parse(items); } catch (err) { /* 非法 JSON 不落盘 */ }
+      }
+      var enums = val('enum').split('\n').map(function (s) { return s.trim(); })
+        .filter(function (s) { return !!s; });
+      if (enums.length) { desc.enum = enums; }
+      var req = val('required').split(',').map(function (s) { return s.trim(); })
+        .filter(function (s) { return !!s; });
+      if (req.length) { desc.required = req; }
+      var minLen = val('minLength');
+      if (minLen !== '' && minLen != null) { desc.minLength = Number(minLen); }
+      var kids = collectChildren(root.querySelector('[data-children-host="1"]'));
+      if (kids.length) { desc.children = kids; }
+      return desc;
+    }
+
+    function renderFieldCards(routeId) {
+      var section = document.querySelector('.settings-page[data-page="提示词模板"]');
+      if (!section) { return; }
+      var host = section.querySelector('[data-field-cards="1"]');
+      var count = section.querySelector('.field-count');
+      if (!host) { return; }
+      while (host.firstChild) { host.removeChild(host.firstChild); }
+      var pack = null;
+      feedRoutes.forEach(function (r) { if (r.id === routeId) { pack = r; } });
+      // Task 8：字段卡只呈现“背景 + 覆盖”算出的有效描述符，背景本体不出现在界面。
+      var specs = (pack && pack.field_specs) || [];
+      var fields = specs.map(function (s) { return s.name; });
+      if (count) { count.textContent = '字段数量：' + fields.length; }
+      if (!fields.length) {
+        var empty = document.createElement('p'); empty.className = 'query-empty';
+        empty.textContent = '还没有字段，点＋新增字段'; host.appendChild(empty);
+        return;
+      }
+      specs.forEach(function (spec, index) {
+        var fid = spec.name;
+        var curType = spec.type || 'text';
+        var card = document.createElement('div'); card.className = 'field-card';
+        card.dataset.fieldId = fid;
+        var name = document.createElement('span'); name.className = 'field-name';
+        name.textContent = fid; card.appendChild(name);
+        var detail = document.createElement('span'); detail.className = 'field-section';
+        detail.textContent = (pack.sections && pack.sections[fid]) || '';
+        card.appendChild(detail);
+        // Task 8：类型下拉 + 可展开的“结构/约束”区（B 档全约束 + 递归树）。
+        var sel = makeSelect(TYPE_OPTIONS_B, curType, 'field-type-select');
+        sel.dataset.fieldType = curType;
+        sel.setAttribute('data-field-type', fid);
+        sel.title = '字段数据类型：决定请求形态与结果呈现结构';
+        var structure = document.createElement('div');
+        structure.className = 'field-structure';
+        structure.dataset.fieldStructure = fid;
+        structure.hidden = true;
+
+        function commitStructure(desc) {
+          if (!window.confirm('字段「' + fid + '」的结构/约束由背景共享，改动会影响所有使用它的类别。确定继续？')) {
+            return false;
+          }
+          callSlot('updateSettingItem', ['field', routeId + ':' + fid,
+            JSON.stringify({descriptor: JSON.stringify(desc),
+                            scope: fieldScope(routeId)})]);
+          callSlot('requestSettingsRefresh', []);
+          return true;
+        }
+        sel.onchange = function () {
+          var desc = JSON.parse(JSON.stringify(spec));
+          desc.type = sel.value;
+          if (sel.value !== 'object') { delete desc.children; }
+          if (!commitStructure(desc)) { sel.value = curType; }
+        };
+        structure.addEventListener('change', function () {
+          var desc = collectDescriptor(structure, fid);
+          desc.type = sel.value;
+          commitStructure(desc);
+        });
+        card.appendChild(sel);
+        var toggle = document.createElement('button');
+        toggle.type = 'button'; toggle.className = 'field-structure-toggle';
+        toggle.dataset.toggleStructure = fid; toggle.textContent = '结构/约束';
+        toggle.onclick = function () {
+          var willOpen = structure.hidden;
+          structure.hidden = !willOpen;
+          if (willOpen && !structure.dataset.built) {
+            buildStructureEditor(structure, spec);
+          }
+          card.classList.toggle('structure-open', willOpen);
+        };
+        card.appendChild(toggle);
+        card.appendChild(structure);
+        var up = document.createElement('button');
+        up.type = 'button'; up.textContent = '上移';
+        up.dataset.fieldAction = 'up'; up.dataset.fieldId = fid;
+        up.disabled = index === 0;
+        up.title = index === 0 ? '已是第一个字段' : '上移一个位置';
+        up.onclick = function () {
+          callSlot('moveSettingItem', ['field', routeId + ':' + fid, -1]);
+          callSlot('requestSettingsRefresh', []);
+        };
+        card.appendChild(up);
+        var down = document.createElement('button');
+        down.type = 'button'; down.textContent = '下移';
+        down.dataset.fieldAction = 'down'; down.dataset.fieldId = fid;
+        down.disabled = index === fields.length - 1;
+        down.title = down.disabled ? '已是最后一个字段' : '下移一个位置';
+        down.onclick = function () {
+          callSlot('moveSettingItem', ['field', routeId + ':' + fid, 1]);
+          callSlot('requestSettingsRefresh', []);
+        };
+        card.appendChild(down);
+        var del = document.createElement('button');
+        del.type = 'button'; del.textContent = '删除';
+        del.dataset.fieldAction = 'delete'; del.dataset.fieldId = fid;
+        del.disabled = fields.length <= 1;
+        del.title = del.disabled ? '至少保留 1 个字段' : '删除该字段';
+        del.onclick = function () {
+          if (fields.length <= 1) { return; }
+          if (!window.confirm('确定删除字段「' + fid + '」？此操作不可撤销。')) { return; }
+          callSlot('removeSettingItem', ['field', routeId + ':' + fid]);
+          callSlot('requestSettingsRefresh', []);
+        };
+        card.appendChild(del);
+        host.appendChild(card);
+      });
+    }
+
+    // 字段卡展开区：把有效描述符的约束/结构投影成可编辑控件（递归树支持任意深度）。
+    function buildStructureEditor(host, spec) {
+      host.dataset.built = '1';
+      var grid = document.createElement('div'); grid.className = 'constraint-grid';
+      function row(label, control, hint) {
+        var l = document.createElement('label'); l.textContent = label;
+        grid.appendChild(l); grid.appendChild(control);
+        if (hint) {
+          var h = document.createElement('span'); h.className = 'soft-warning';
+          h.textContent = hint;
+          grid.appendChild(document.createElement('span')); grid.appendChild(h);
+        }
+      }
+      var items = document.createElement('textarea'); items.rows = 2;
+      items.dataset.fieldInput = 'items';
+      items.placeholder = '标准 JSON Schema 片段';
+      items.value = spec.items ? JSON.stringify(spec.items) : '';
+      row('items（数组元素）', items);
+      var enums = document.createElement('textarea'); enums.rows = 2;
+      enums.dataset.fieldInput = 'enum'; enums.placeholder = '每行一个取值';
+      enums.value = (spec.enum || []).join('\n');
+      row('enum（枚举）', enums, SOFT_NOTE);
+      var req = document.createElement('input');
+      req.dataset.fieldInput = 'required'; req.placeholder = '子字段名，逗号分隔';
+      req.value = (spec.required || []).join(',');
+      row('required（必填）', req, SOFT_NOTE);
+      var minLen = document.createElement('input');
+      minLen.type = 'number'; minLen.min = '0'; minLen.dataset.fieldInput = 'minLength';
+      minLen.value = spec.minLength == null ? '' : String(spec.minLength);
+      row('minLength（最短）', minLen, SOFT_NOTE);
+      var render = makeSelect(RENDER_PRESETS, spec.render_html || '', 'field-render-select');
+      render.dataset.fieldInput = 'render_html';
+      row('呈现方式', render);
+      var kids = document.createElement('div'); kids.className = 'child-tree';
+      kids.dataset.childrenHost = '1';
+      buildChildEditor(spec.children || [], kids);
+      var kidsLabel = document.createElement('label'); kidsLabel.textContent = '子字段（递归）';
+      grid.appendChild(kidsLabel); grid.appendChild(kids);
+      var add = document.createElement('button'); add.type = 'button';
+      add.textContent = '＋ 子字段'; add.dataset.addChild = '1';
+      add.onclick = function () {
+        kids.appendChild(makeChildRow({name: '', type: 'text'}));
+      };
+      grid.appendChild(document.createElement('span')); grid.appendChild(add);
+      host.appendChild(grid);
+    }
+
+    // 票 45：点查询方式子项 -> 从返回值槽取完整条目回填底部 intent_* 表单。
+    function fillIntentForm(intentId) {
+      window.callSlotResult('getSettingItem', ['intent', intentId]).then(function (txt) {
+        var item = null;
+        try { item = JSON.parse(txt || '{}'); } catch (e) { item = null; }
+        if (!item || !item.id) { return; }
+        var section = document.querySelector('.settings-page[data-page="查询方式"]');
+        if (!section) { return; }
+        var map = {
+          'intent_label_edit': item.label || '',
+          'intent_hint_edit': item.hint || '',
+          'intent_route_combo': item.primary_route || '',
+          'intent_template_combo': item.template_route || item.primary_route || '',
+          'intent_render_combo': item.render_route || '',
+          'intent_order_spin': item.order == null ? 100 : item.order,
+          'intent_includes_edit': item.includes || '',
+          'intent_format_combo': item.default_format || 'static',
+          'intent_prompt': item.prompt_override || '',
+          'intent_followup_combo': item.followup_route || ''
+        };
+        Object.keys(map).forEach(function (name) {
+          var el = section.querySelector('[data-name="' + name + '"]');
+          if (!el) { return; }
+          if (el.type === 'checkbox') { el.checked = !!item.enabled; }
+          else { el.value = map[name]; }
+        });
+        var enabled = section.querySelector('[data-name="intent_enabled"]');
+        if (enabled) { enabled.checked = item.enabled !== false; }
+      });
+    }
+
+    var ADD_KINDS = {
+      add_category_button: 'category', add_rule: 'rule',
+      add_intent_button: 'intent', add_route_button: 'route',
+      add_field_button: 'existing_field', custom_field_button: 'new_field',
+      add_view_button: 'view', add: 'provider'
+    };
+    var DEL_KINDS = {
+      del_rule: 'rule', del_intent_button: 'intent', del_route_button: 'route',
+      del_view_button: 'view', delete: 'provider'
+    };
+    var DEFAULT_LABEL = {
+      category: '新类别', rule: '新规则', intent: '自定义查询',
+      route: 'my_route', view: '自定义视角', provider: '自定义搜索', field: 'new_field'
+    };
+
+    function askLabel(kind) {
+      var fallback = DEFAULT_LABEL[kind] || '新条目';
+      try {
+        var answer = window.prompt('新' + kind + '的名称', fallback);
+        return answer || fallback;
+      } catch (err) { return fallback; }
+    }
+
+    function onSpecButton(page, spec, trigger) {
+      var name = spec.name;
+      if (Object.prototype.hasOwnProperty.call(ADD_KINDS, name)) {
+        var kind = ADD_KINDS[name];
+        // Task 8：两个字段按钮不再是同一个 window.prompt，各自打开结构化面板。
+        if (kind === 'existing_field' || kind === 'new_field') {
+          var ridField = selectedItem.route || '';
+          // 新建条目/页面刷新后 selectedItem.route 可能为空（下拉框 change
+          // 才会设置它）。先尝试从下拉框当前值补一次选中；仍为空才提示。
+          if (!ridField) {
+            var combo = document.querySelector('.settings-page[data-page="提示词模板"] select[data-name="route_combo"]');
+            if (combo && combo.value) { onRouteSelected(combo.value); ridField = combo.value; }
+          }
+          if (!ridField) {
+            setStatus('请先在上方「请选择模板」下拉框选中一个模板，再操作字段');
+            return;
+          }
+          if (kind === 'existing_field') { openFieldPicker(ridField, trigger); }
+          else { openFieldDesigner(ridField, trigger); }
+          return;
+        }
+        var payload = {label: askLabel(kind)};
+        if (kind === 'intent') {
+          payload.group = selectedItem.intent_group || selectedGroup ||
+            (queryGroups[0] || {}).id || '通用解析';
+        }
+        callSlot('addSettingItem', [kind, JSON.stringify(payload)]);
+        callSlot('requestSettingsRefresh', []);
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(DEL_KINDS, name)) {
+        var delKind = DEL_KINDS[name];
+        var id = selectedItem[delKind] || '';
+        if (!id) { setStatus('请先选中要删除的条目'); return; }
+        callSlot('removeSettingItem', [delKind, id]);
+        callSlot('requestSettingsRefresh', []);
+        return;
+      }
+      callSlot('triggerSettingAction', [page, name]);
+    }
+
+    // 票 45：高级设置折叠区（拦截页决策 JSON / 提示词页模板 JSON）。
+    function attachAdvanced(pageName, which, applySlot, arg) {
+      var section = document.querySelector('.settings-page[data-page="' + pageName + '"]');
+      if (!section) { return; }
+      var toggle = document.createElement('button');
+      toggle.type = 'button'; toggle.className = 'advanced-toggle';
+      toggle.textContent = which === 'decision'
+        ? '高级设置 ▸（展开决策配置）' : '高级设置 ▸（展开模板 JSON）';
+      var box = document.createElement('div');
+      box.className = 'advanced-box'; box.dataset.advanced = which;
+      var ta = document.createElement('textarea');
+      ta.rows = 8; box.appendChild(ta);
+      var apply = document.createElement('button'); apply.type = 'button';
+      apply.textContent = '保存并派生模板';
+      apply.onclick = function () {
+        var args = arg ? [arg(), ta.value] : [ta.value];
+        callSlot(applySlot, args);
+      };
+      box.appendChild(apply);
+      toggle.onclick = function () {
+        var open = box.classList.toggle('open');
+        var noun = which === 'decision' ? '决策配置' : '模板 JSON';
+        toggle.textContent = '高级设置 ' + (open ? '▾（收起' : '▸（展开') + noun + '）';
+      };
+      section.appendChild(toggle); section.appendChild(box);
+      // 回填当前 JSON
+      if (which === 'decision') {
+        window.callSlotResult('getDecisionJson', []).then(function (txt) {
+          if (txt) { ta.value = txt; }
+        });
+      } else {
+        window.callSlotResult('getRouteJson', [selectedItem.route || '']).then(function (txt) {
+          if (txt) { ta.value = txt; }
+        });
+      }
+    }
+
+    window.qtFeed = function (payload) {
+      var data = payload || {};
+      if (window.renderTabstrip) { window.renderTabstrip(data.tabs); }
+      document.getElementById('qt-data').textContent =
+        (data.page || '') + ':' + (data.status || '');
+      if (data.pages) {
+        feedPages = data.pages;
+        feedContainers = data.containers || {};
+        feedRoutes = data.routes || [];
+        feedFieldLib = data.field_library || [];
+        // Task 8：背景 / 变体 / 有效模板下发，字段编辑器只呈现合并后的结果。
+        feedMotherFields = data.mother_fields || {};
+        feedVariants = data.variants || {};
+        feedEffective = data.effective_template || {};
+        var nav = document.getElementById('settings-pages');
+        var frame = document.getElementById('settings-framework');
+        // 票 45：保留当前标签与选中项——只在第一次或切页动作时重建 DOM。
+        var keep = currentPage;
+        nav.innerHTML = ''; frame.innerHTML = '';
+        data.pages.forEach(function (page) {
+          var link = document.createElement('button');
+          link.type = 'button'; link.className = 'page-link';
+          link.dataset.page = page.name; link.textContent = page.name;
+          link.onclick = function () { showPage(page.name); };
+          nav.appendChild(link);
+          var section = document.createElement('section');
+          section.className = 'settings-page'; section.dataset.page = page.name;
+          var title = document.createElement('h2'); title.textContent = page.name;
+          section.appendChild(title);
+          (page.controls || []).forEach(function (spec) {
+            var el = controlRow(page.name, spec);
+            if (spec.kind === 'QWidget' || spec.kind === 'QTableWidget' ||
+                spec.kind === 'QTreeWidget' || spec.kind === 'QListWidget') {
+              if (CONTAINER_ID[spec.name]) { el.id = CONTAINER_ID[spec.name]; }
+            }
+            section.appendChild(el);
+          });
+          // 提示词页：字段卡宿主 + 数量 + 只读有效模板视图 + 高级设置入口
+          if (page.name === '提示词模板') {
+            var count = document.createElement('p'); count.className = 'field-count';
+            section.appendChild(count);
+            var effBtn = document.createElement('button');
+            effBtn.type = 'button'; effBtn.dataset.effectiveView = '1';
+            effBtn.textContent = '解析后有效模板（只读·排错用）';
+            effBtn.onclick = function () { openEffectiveView(effBtn); };
+            section.appendChild(effBtn);
+            var fc = document.createElement('div'); fc.dataset.fieldCards = '1';
+            fc.className = 'setting-container'; section.appendChild(fc);
+          }
+          var containers = feedContainers;
+          renderContainer(section, 'category_cards', containers.category_cards, 'card');
+          renderContainer(section, 'policy_cards', containers.rule_cards, 'card');
+          if (containers.query_groups) {
+            renderQueryTree(section, containers.query_groups, containers.query_methods);
+          } else {
+            renderContainer(section, 'prompt_tree', containers.query_methods, 'tree-item');
+          }
+          renderContainer(section, 'other_view_list', containers.other_views, 'card');
+          renderContainer(section, 'provider_table', containers.search_providers, 'card');
+          if (page.name === '查询方式') { setupIntentEditor(section); }
+          section.hidden = true;
+          frame.appendChild(section);
+        });
+        // 高级设置（决策配置 / 模板 JSON）追加到对应页
+        attachAdvanced('拦截', 'decision', 'applyDecisionJson', null);
+        attachAdvanced('提示词模板', 'route', 'applyRouteJson',
+          function () { return selectedItem.route || ''; });
+        // 恢复标签
+        if (!keep || !data.pages.some(function (p) { return p.name === keep; })) {
+          keep = data.pages.length ? data.pages[0].name : '';
+        }
+        showPage(keep);
+        if (data.jump_page) { showPage(data.jump_page); }
+        // 后端下发的 route_combo.value 是记住的选中模板（新建后自动选中
+        // 亦靠它）。重绘 DOM 后从下拉框当前值补一次选中态，否则字段按钮
+        // 的守卫（selectedItem.route）为空，字段调节全部失效。
+        var combo = document.querySelector(
+          '.settings-page[data-page="提示词模板"] select[data-name="route_combo"]');
+        if (combo && combo.value) {
+          if (combo.value !== selectedItem.route) {
+            selectedItem.route = combo.value;
+            emitChange('提示词模板', '__selected_item_id', combo.value);
+            renderFieldCards(combo.value);
+          } else if (selectedItem.route) {
+            renderFieldCards(selectedItem.route);
+          }
+        } else if (selectedItem.route) {
+          // combo 无选中值（如测试直接调 onRouteSelected、或某次 refresh
+          // 未带 selected_route）时，仍用内存里的选中项重建字段卡——
+          // 保持旧行为，避免字段卡在刷新后消失。
+          renderFieldCards(selectedItem.route);
+        }
+      }
+      setStatus(data.error || '');
+      document.body.dataset.fed = '1';
+    };
+
+    function showPage(name) {
+      currentPage = name;
+      Array.prototype.forEach.call(document.querySelectorAll('.settings-page'),
+        function (s) { s.hidden = s.dataset.page !== name; });
+      Array.prototype.forEach.call(document.querySelectorAll('.page-link'),
+        function (l) { l.classList.toggle('active', l.dataset.page === name); });
+    }
+
+    // 底部四按钮
+    document.getElementById('settings-save') && null; // 兼容旧钩子（现用 settings-apply）
+    window.addEventListener('DOMContentLoaded', function () {});
+    function bindActions() {
+      var byId = function (id) { return document.getElementById(id); };
+      var apply = byId('settings-apply');
+      if (apply) apply.onclick = function () { callSlot('saveSettings', []); };
+      var confirm = byId('settings-confirm');
+      if (confirm) confirm.onclick = function () { callSlot('confirmSettings', []); };
+      var cancel = byId('settings-cancel');
+      if (cancel) cancel.onclick = function () { callSlot('cancelSettings', []); };
+      var reset = byId('settings-reset');
+      if (reset) reset.onclick = function () {
+        if (window.confirm('恢复最初设置？将清除自定义类别/字段，模型密钥与接口地址保留。')) {
+          callSlot('triggerSettingAction', ['行为', 'reset']);
+        }
+      };
+    }
+    bindActions();
+
+    try {
+      new QWebChannel(qt.webChannelTransport, function (channel) {
+        window.bridge = channel.objects.bridge;
+        document.body.dataset.channel = '1';
+        document.body.dataset.handshake = 'host-ready';
+        window.bridge.hostReady('settings');
+        window.__hostWaiters.splice(0).forEach(function (fn) { fn(window.bridge); });
+      });
+    } catch (err) {
+      document.body.dataset.channelError = String(err);
+    }
+  </script>
+</body>
+</html>
