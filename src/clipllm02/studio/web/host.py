@@ -170,27 +170,41 @@ class ShellWebView(QWebEngineView):
 
 
 class _WebSession:
-    """票 A：一个标签会话的完整状态：view / channel / bridge / 页面状态。
+    """票 A：一个标签会话的完整状态：三页 view / channel / bridge / 页面状态。
 
-    QWebEngineView 隐藏后 DOM 仍在，所以每个会话一个独立 view，切回旧会话
-    时浏览器自然保留其渲染结果、滚动位置——这正是"新标签可对照"的底座。
+    QWebEngineView 隐藏后 DOM 仍在，所以每个会话为 detect/result/settings
+    三页各留一个独立 view（首次切到时懒加载），切走再回来时浏览器自然保留
+    该页的渲染结果、滚动位置和追问历史——三页互不干扰。三页共用一个
+    QWebChannel bridge：JS 只调用槽/发信号、feed 靠定向 runJavaScript，
+    共享不会串数据（见 probe_multichannel 验证）。
     """
 
-    __slots__ = ("id", "view", "channel", "bridge", "page_name",
-                 "waiting", "libs_injected", "interceptor", "label")
+    __slots__ = ("id", "views", "extra_interceptors", "channel", "bridge",
+                 "page_name", "waiting", "libs_injected", "interceptor", "label")
 
     def __init__(self, sid: int, view: ShellWebView, channel: QWebChannel,
                  bridge: PageBridge, interceptor):
         self.id = sid
-        self.view = view
+        self.views: dict[str, ShellWebView] = {"detect": view}
+        self.extra_interceptors: list = []   # result/settings 的拦截器保活
         self.channel = channel
         self.bridge = bridge
         self.page_name = "detect"
         self.waiting: dict[str, list[dict]] = {}
-        self.libs_injected: set[str] = set()
+        # 按页隔离库注入状态：各页是独立 JS 上下文，回切时不能重复注入。
+        self.libs_injected: dict[str, set[str]] = {}
         self.interceptor = interceptor
         # 会话标签名：由喂进来的查询文本生成；空时用"查询 N"兜底。
         self.label = ""
+
+    @property
+    def view(self) -> ShellWebView:
+        """当前页的 view；别名给 shell.view 与全套 feed/js 路径零改动。"""
+        return self.views.get(self.page_name) or next(iter(self.views.values()))
+
+    @view.setter
+    def view(self, value: ShellWebView) -> None:
+        self.views[self.page_name] = value
 
 
 def default_geometry_settings() -> QSettings:
@@ -375,8 +389,33 @@ class WebShell(QWidget):
     @property
     def _libs_injected(self) -> set:
         if self._has_sessions():
-            return self.current_session.libs_injected
+            # 每页独立 JS 上下文，库注入状态按页隔离；回切不重复注入。
+            sess = self.current_session
+            page = self._page_name
+            return sess.libs_injected.setdefault(page, set())
         return self.__dict__.setdefault("_bare_libs", set())
+
+    def _ensure_page_view(self, name: str) -> ShellWebView:
+        """懒加载某页的常驻 view：首次切到时建好通道拦截器并加入堆叠。
+
+        与 _make_session 的 detect view 同构；三页共用会话的同一个 bridge
+        （已注册在 channel 上），因此这里不再新建 bridge / 重接 pageReady。
+        """
+        sess = self.current_session
+        view = sess.views.get(name)
+        if view is not None:
+            return view
+        view = ShellWebView(self)
+        apply_to_settings(view.page().settings(), self.policy)
+        interceptor = QrcOnlyInterceptor(self.policy, self)
+        view.page().setUrlRequestInterceptor(interceptor)
+        channel = QWebChannel(view.page())
+        view.page().setWebChannel(channel)
+        channel.registerObject("bridge", sess.bridge)
+        sess.views[name] = view
+        sess.extra_interceptors.append(interceptor)
+        self._stack.addWidget(view)
+        return view
 
     def new_session(self) -> int:
         """新建并切到会话，返回新 id。新会话从 detect 页开始。"""
@@ -398,8 +437,15 @@ class WebShell(QWidget):
         if sid not in self._sessions or len(self._sessions) <= 1:
             return False
         sess = self._sessions.pop(sid)
-        self._stack.removeWidget(sess.view)
-        sess.view.deleteLater()
+        # 三页常驻 view 全部移除销毁，避免幽灵渲染进程/内存泄漏。
+        if getattr(sess, "views", None):
+            for v in list(sess.views.values()):
+                self._stack.removeWidget(v)
+                v.deleteLater()
+            sess.views.clear()
+        else:  # bare/老桩：单一 view
+            self._stack.removeWidget(sess.view)
+            sess.view.deleteLater()
         if sid in self._tab_sids:
             self._tab_sids.remove(sid)
         if self._active_id == sid:
@@ -555,15 +601,31 @@ class WebShell(QWidget):
             # 同页只增量喂数据：不重载、不重置握手，避免每次复制都重建页面。
             return
         self._page_name = name
-        # 新页面 = 新 JS 上下文，库要重新注入（bare 对象可能没有该属性）。
-        if hasattr(self, "_libs_injected"):
-            self._libs_injected.clear()
-        # 票 40：换页后本页必须重新报到；此前攒的消息保留等新页 flush。
-        # 票 A-5：换页也异步加载，数据靠 _waiting 队列在报到后 flush。
-        self.bridge.reset_page(name)
-        _load_async(self.view, PAGE_URLS[name])
-        # 票 38：设置页由 chain 回填；不改 app.py 三入口的现有语义。
         hook = getattr(self, "on_page_change", None)
+
+        if not self._has_sessions():
+            # bare 桩（__new__ 构造的老测试）：保持旧语义——换页重载+重置握手。
+            self.__dict__["_bare_libs"] = set()
+            bd = self.bridge
+            if bd is not None:
+                bd.reset_page(name)
+                _load_async(self.view, PAGE_URLS[name])
+            if callable(hook):
+                hook(name)
+            return
+
+        # 真会话：每页独立常驻 view。首次切到才加载并重置握手；回切已加载页
+        # 只切堆叠、不重载，DOM/滚动/追问历史原样保留（三页互不干扰）。
+        sess = self.current_session
+        view = sess.views.get(name)
+        if view is None:
+            sess.libs_injected.pop(name, None)   # 新 JS 上下文，库要重新注入
+            bd = self.bridge
+            if bd is not None:
+                bd.reset_page(name)              # 新页必须重新报到
+            view = self._ensure_page_view(name)
+            _load_async(view, PAGE_URLS[name])
+        self._stack.setCurrentWidget(view)
         if callable(hook):
             hook(name)
 
