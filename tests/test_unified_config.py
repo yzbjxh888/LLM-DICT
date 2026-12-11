@@ -32,10 +32,8 @@ class TestT035VisionUsesMainConfig(unittest.TestCase):
         s.data["desktop_vision_api_url"] = "https://legacy.invalid"
         s.data["desktop_vision_api_key"] = "LEGACY"
         s.data["desktop_vision_model"] = "legacy-model"
-        # 票 35：决策 Key 留空回退环境变量；用占位替换，绝不读取真实 env Key。
-        with patch.object(vision_mod, "agnes_api_key",
-                          return_value="ENV_PLACEHOLDER"):
-            profile = vision_mod.vision_profile(s)
+        # 图片 Key 只认设置页手填值，绝不读环境变量、绝不回退旧字段。
+        profile = vision_mod.vision_profile(s)
         main = s.main_model_config
         self.assertEqual(profile["api_url"], main["main_model_api_url"])
         self.assertNotEqual(profile["api_key"], "LEGACY")
@@ -44,14 +42,13 @@ class TestT035VisionUsesMainConfig(unittest.TestCase):
     def test_text_and_image_share_url_and_model_but_not_key_source(self):
         s = load_defaults()
         gw = gateway_mod.GatewayConfig.from_settings(s)
-        with patch.object(vision_mod, "agnes_api_key",
-                          return_value="ENV_PLACEHOLDER"):
-            vp = vision_mod.vision_profile(s)
+        vp = vision_mod.vision_profile(s)
         self.assertEqual(gw.api_url, vp["api_url"])
         self.assertEqual(gw.model, vp["model"])
-        # 票 35：文本 Key 走 main_model_key，图片 Key 从 decision_model_key
-        # 读、留空回退 env；两者不再共享同一来源。
-        self.assertEqual(vp["api_key"], "ENV_PLACEHOLDER")
+        # 文本 Key 走 main_model_key，图片 Key 只认 decision_model_key；
+        # 两者不共享来源，也不回退环境变量。
+        self.assertEqual(vp["api_key"], "",
+                         "图片 Key 未手填时保持为空，不回退环境变量")
 
 
 class TestT030ConfigPageEntries(unittest.TestCase):

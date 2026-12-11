@@ -30,21 +30,17 @@ class TestVisionKeySource(unittest.TestCase):
         settings = load_defaults()
         settings.data.setdefault("decision_model_config", {})[
             "decision_model_key"] = SETTINGS_VALUE
-        with patch.object(vision_mod, "agnes_api_key", create=True,
-                          return_value=ENV_VALUE):
-            profile = vision_mod.vision_profile(settings)
+        profile = vision_mod.vision_profile(settings)
         self.assertEqual(profile["api_key"], SETTINGS_VALUE,
-                         "设置页填的决策 Key 必须优先")
+                         "设置页填的决策 Key 必须优先（且是唯一来源）")
 
-    def test_empty_decision_key_falls_back_to_env(self):
+    def test_empty_decision_key_stays_empty_no_env_fallback(self):
         settings = load_defaults()
         settings.data.setdefault("decision_model_config", {})[
             "decision_model_key"] = ""
-        with patch.object(vision_mod, "agnes_api_key", create=True,
-                          return_value=ENV_VALUE):
-            profile = vision_mod.vision_profile(settings)
-        self.assertEqual(profile["api_key"], ENV_VALUE,
-                         "决策 Key 留空才回退 AGNES_API_KEY")
+        profile = vision_mod.vision_profile(settings)
+        self.assertEqual(profile["api_key"], "",
+                         "决策 Key 留空就留空，绝不回退环境变量（用户交付软件铁律）")
 
 
 class TestEditableDecisionKey(unittest.TestCase):

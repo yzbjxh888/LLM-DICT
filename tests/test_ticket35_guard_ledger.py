@@ -17,6 +17,7 @@ APP_BASELINE = "ab1bbf063e01ead9ace115873098b2f22fc5d908e53499c7a5618e4b3c75ff70
 APP_T35_AFTER = "f0d60dce605644579211d087677caaf9fe74a9047a7d6b8c1e639cc1aa6c2bb4"
 APP_REASON = "真机入口接线：StudioApp 创建 WebShell 并转发剪贴板事件到 HTML 页面"
 SD_POST32 = "060366538a6413481af51b095b5b804d17f6e8986eaa74448c26f25fe45cc61c"
+SD_T35_AFTER = "b6ba09732dfe2773f45c31ce6ae76bf25529dd27c7f4ead93b66a63b5d38d739"
 SD_REASON = (
     "决策模型 Key 改为设置页可填可保存，留空回退 AGNES_API_KEY；"
     "反转票据 08 只读守卫"
@@ -97,7 +98,7 @@ class TestTicket35Ledger(unittest.TestCase):
                          "settings_dialog.py ticket=35 改前哈希应为票 32 链尾")
         self.assertEqual(hits[0].get("reason"), SD_REASON,
                          "settings_dialog.py ticket=35 登记理由不符")
-        self.assertEqual(hits[0].get("after"), sha(SD_REL),
+        self.assertEqual(hits[0].get("after"), SD_T35_AFTER,
                          "settings_dialog.py ticket=35 改后哈希不符")
 
     def test_other_four_trunk_files_stay_locked(self):

@@ -77,29 +77,13 @@ def query_display_text(text: str) -> str:
 
 
 def apply_env_model_fallback(settings) -> None:
-    """仅内存补齐主模型 URL / 模型名（Key 不写配置、不落盘）。
+    """保留空实现：Key / 端点 / 模型一律只认设置页手填值。
 
-    设置页留空时，真入口沿用 AGNES 环境里的聊天端点；视觉链路与文本链路
-    因此共用同一 URL/模型，Key 仍由各自路径从环境变量读取。
+    旧版本会在主模型留空时用 AGNES 环境变量补齐 URL / 模型名，让交付给用户
+    的软件悄悄回退到自带账号。按铁律移除全部环境变量读取；留空就是留空
+    （本地预览），不写盘、不打印。函数保留仅为兼容既有调用点。
     """
-    from ..desktop.gateway import DEFAULT_AGNES_CHAT_MODEL, _agnes_chat_url
-
-    data = getattr(settings, "data", None)
-    if not isinstance(data, dict):
-        return
-    main = dict(data.get("main_model_config") or {})
-    changed = False
-    if not str(main.get("main_model_api_url") or "").strip():
-        url = _agnes_chat_url()
-        if url:
-            main["main_model_api_url"] = url
-            changed = True
-    if not str(main.get("main_model_name") or "").strip():
-        model = os.environ.get("AGNES_CHAT_MODEL", "").strip() or DEFAULT_AGNES_CHAT_MODEL
-        main["main_model_name"] = model
-        changed = True
-    if changed:
-        data["main_model_config"] = main
+    return
 
 
 class _Bridge(QObject):

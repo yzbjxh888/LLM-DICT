@@ -906,12 +906,11 @@ class SettingsDialog(QDialog):
                    for i in self.data.get("intents", []))
 
     def _rebuild_followup_options(self) -> None:
-        """识别后：直出 / 自动判类 / 指定某个文本模板（模板池动态生成）。"""
+        """识别后：直出 / 指定某个文本模板（模板池动态生成）。"""
         combo = self.intent_followup_combo
         combo.blockSignals(True)
         combo.clear()
         combo.addItem("直接展示识别结果", "")
-        combo.addItem("自动判断文本类别后继续", "auto")
         for rid in sorted(self.data.get("routes", {})):
             pack = self.data["routes"][rid]
             if pack.get("vision") or not pack.get("enabled", True):
@@ -938,9 +937,6 @@ class SettingsDialog(QDialog):
         if not value:
             text = ("视觉模型的结果直接展示。表格 / 解释 / 标注这类"
                     "「模型已给成品」的方式选这个。")
-        elif value == "auto":
-            text = ("按识别出的文字自动判类别，用该类别的默认查询方式继续；"
-                    "中间那次初判自动完成，用户只点一次。")
         else:
             label = str((self.data.get("routes", {}).get(value) or {})
                         .get("label") or value)

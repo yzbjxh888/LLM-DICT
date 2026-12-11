@@ -16,7 +16,7 @@ import re
 import threading
 import urllib.error
 import urllib.request
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 
 from ..field_descriptor import validate_value_against_schema
@@ -96,22 +96,14 @@ class GatewayConfig:
 
     @classmethod
     def for_desktop(cls, settings) -> "GatewayConfig":
-        """真入口配置：设置页留空时回退 AGNES 环境，不写盘、不打印 Key。
+        """真入口配置：只读设置页手填值，绝不回退环境变量。
 
-        ``from_settings`` 保持纯配置语义（测试与设置页依赖它）；本方法只在
-        启动/热重载处补一次环境回退。已在设置页填全的项一律优先。
+        这是交付给最终用户的软件；Key / 端点 / 模型一律只认用户在设置里
+        手动填写的路径。留空就保持为空（enabled=False → 本地预览），不读
+        ~/.env、不回退任何自带账号，避免悄悄用到别人的 Key。
+        ``from_settings`` 保持纯配置语义，本方法只做一次直通。
         """
-        cfg = cls.from_settings(settings)
-        if cfg.enabled:
-            return cfg
-        return replace(
-            cfg,
-            api_url=cfg.api_url.strip() or _agnes_chat_url(),
-            api_key=cfg.api_key.strip() or agnes_api_key(),
-            model=cfg.model.strip()
-            or os.environ.get("AGNES_CHAT_MODEL", "").strip()
-            or DEFAULT_AGNES_CHAT_MODEL,
-        )
+        return cls.from_settings(settings)
 
 
 @dataclass(frozen=True)

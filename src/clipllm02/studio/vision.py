@@ -17,7 +17,6 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-from ..desktop.gateway import agnes_api_key
 from ..modality import IMAGE_MIMES, MAX_IMAGE_BYTES, validate_image
 
 COMMANDS = {
@@ -369,11 +368,13 @@ def vision_prompt(settings) -> tuple[str, str]:
 
 
 def _vision_key(settings) -> str:
-    """票 35：图片链 Key 优先取设置页 decision_model_key，留空才回退环境变量。"""
+    """图片链 Key 只认设置页手填的 decision_model_key，绝不读环境变量。
+
+    交付给最终用户的软件：留空就是留空（本地预览），不回退任何自带账号。
+    """
     decision = dict((settings.get("decision_model_config") or {})
                     if settings is not None else {})
-    value = str(decision.get("decision_model_key") or "").strip()
-    return value or agnes_api_key()
+    return str(decision.get("decision_model_key") or "").strip()
 
 
 def vision_profile(settings) -> dict:

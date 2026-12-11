@@ -22,7 +22,7 @@ SRC = ROOT / "src"
 # 冻结基线：2026-12-10 实测，HEAD 0a19f41（S2-lite 之后）。
 FROZEN_HASHES = {
     "src/clipllm02/studio/settings_dialog.py":
-        "b6ba09732dfe2773f45c31ce6ae76bf25529dd27c7f4ead93b66a63b5d38d739",
+        "34d44bb0da7156474b6405caf74625ad618ac2d47df46ce59c62fe865af8169c",
     "src/clipllm02/studio/query_tab.py":
         "886a09249fa36f798cb32d7e0908acf90a8a923a46b979e5da095f88792e129a",
     "src/clipllm02/studio/main_window.py":

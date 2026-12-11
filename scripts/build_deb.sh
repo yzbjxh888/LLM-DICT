@@ -11,14 +11,16 @@
 #      （如 /home/zhang/.hermes/tools/python-3.14.9.../bin/python3.14），
 #      换台机器即失效。改为把依赖装进普通目录 /opt/clipllm02/deps，
 #      启动器用目标机 /usr/bin/python3。
-#      PySide6 / shiboken6 均为 cp310-abi3 wheel，一份依赖可跑 Python 3.10+。
+#      PySide6 家族（Essentials/Addons/shiboken6）均为 cp310-abi3 wheel，一份依赖可跑任意 Python 3.10+。
+#      锁 6.11.1：WebEngine 仍在 addons 内、官方支持 <3.15，是覆盖 3.14 目标机的最后一版。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP=clipllm02
 VERSION=$(grep '^version' pyproject.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')
 ROOT="/tmp/${APP}-deb"
-PKGROOT="${ROOT}/${APP}_${VERSION}_amd64"
+ARCH="$(dpkg --print-architecture)"
+PKGROOT="${ROOT}/${APP}_${VERSION}_${ARCH}"
 INSTALL="${PKGROOT}/opt/${APP}"
 ICONS="16 24 32 48 64 128 256 512"
 
@@ -33,7 +35,9 @@ done
 
 # 源码 + 数据 + 图标；README 是 pyproject 的 readme，缺了 pip 会报错
 cp -r src spec assets "$INSTALL"/
-cp pyproject.toml README.md "$INSTALL"/
+cp pyproject.toml "$INSTALL"/
+# README 是可选文档：缺失时跳过，不让构建被一个文档文件卡死
+if [ -f README.md ]; then cp README.md "$INSTALL"/; echo "  已包含 README.md"; else echo "  跳过 README.md（缺失，不影响运行）"; fi
 # 发布前保险：用户配置不在包里，但若源码混进真实密钥就直接中止打包
 if grep -rEl 'sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{12,}' \
         "$INSTALL/src" "$INSTALL/spec" "$INSTALL/README.md" >/dev/null 2>&1; then
@@ -45,7 +49,7 @@ find "$INSTALL/src" -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/nu
 find "$INSTALL/src" -type f -name '*.pyc' -delete 2>/dev/null || true
 
 # 依赖装进普通目录，绝不建 venv（venv 会留下指向构建机的 python 符号链接）。
-# PySide6/shiboken6 的 wheel 是 cp310-abi3，一份依赖可供目标机任意 Python 3.10+ 使用。
+# PySide6 家族的 wheel 都是 cp310-abi3，一份依赖可供目标机任意 Python 3.10+ 使用。
 PYTHON_BIN=""
 for candidate in python3.14 python3.13 python3.12 python3.11 python3.10 python3; do
     if command -v "$candidate" >/dev/null 2>&1 && \
@@ -63,10 +67,22 @@ if ! command -v uv >/dev/null 2>&1; then
     exit 1
 fi
 uv pip install --python "$PYTHON_BIN" --target "$INSTALL/deps" --no-compile \
-    'PySide6-Essentials>=6.8,<7' 'Pygments>=2.15'
+    'PySide6-Essentials==6.11.1' 'PySide6-Addons==6.11.1' 'Pygments>=2.15'
 # uv --target 会生成 pyside6-* / pygmentize 等开发期控制台脚本，其 shebang
 # 绑定构建机解释器；运行期用不到（qrc 已在源码里编好），直接剔除。
 rm -rf "$INSTALL/deps/bin"
+# WebEngine 依赖守护：QtWebEngineCore/Widgets 是应用运行必需的模块。
+# 版本链陷阱（换机失效根因）：
+#   - PySide6 <=6.10.0 只支持 <3.14，与目标机 Python 3.14 冲突；
+#   - PySide6 6.12.x 把 WebEngine 拆成独立包 PySide6-WebEngine，单装 addons 会缺模块；
+#   - 6.10.1~6.11.1 官方支持 <3.15 且 WebEngine 仍在 addons 里，故锁 6.11.1（abi3，跨 3.10~3.14）。
+# 这里显式校验模块到位，缺了就中止，不再让"能装能导入但启动崩溃"混过构建。
+if [ ! -f "$INSTALL/deps/PySide6/QtWebEngineCore.abi3.so" ] || \
+   [ ! -f "$INSTALL/deps/PySide6/QtWebEngineWidgets.abi3.so" ] || \
+   [ ! -f "$INSTALL/deps/PySide6/Qt/libexec/QtWebEngineProcess" ]; then
+    echo "打包中止：依赖目录缺 QtWebEngine 模块（Most likely addons 版本选错，见脚本注释）" >&2
+    exit 1
+fi
 # 防回归：依赖目录不得残留绝对符号链接、venv 标记或构建机路径
 if find "$INSTALL/deps" -type l -lname '/*' | grep -q .; then
     echo "打包中止：依赖目录含指向构建机的绝对符号链接" >&2
@@ -113,6 +129,8 @@ echo "== 导入自检 =="
 "$PY" -c "import clipllm02, sys; print('ok', clipllm02.__file__)" || true
 echo "== 依赖自检 =="
 "$PY" -c "import PySide6; print('PySide6', PySide6.__version__)" || true
+echo "== WebEngine 自检 =="
+"$PY" -c "from PySide6.QtWebEngineCore import QWebEngineUrlRequestInterceptor; from PySide6.QtWebEngineWidgets import QWebEngineView; print('WebEngine OK')" || echo "  !! WebEngine 模块缺失 —— 依赖打包漏了 PySide6-Addons，运行会立即崩溃"
 echo "== 应用诊断 =="
 exec "$PY" -m clipllm02.studio --doctor
 EOF
@@ -121,7 +139,7 @@ chmod 755 "${PKGROOT}/usr/bin/clipllm02-doctor"
 cat > "${PKGROOT}/DEBIAN/control" <<EOF
 Package: ${APP}
 Version: ${VERSION}
-Architecture: amd64
+Architecture: ${ARCH}
 Maintainer: you <you@example.com>
 Depends: python3 (>= 3.10), libgl1, libxkbcommon0, libegl1
 Section: utils
@@ -155,7 +173,7 @@ if [ -z "$PY" ]; then
     echo "clipllm02: 未找到系统 python3（需 >= 3.10）" >&2
 else
     if ! PYTHONPATH=/opt/clipllm02/src:/opt/clipllm02/deps "$PY" \
-            -c "import clipllm02, PySide6" >/dev/null 2>&1; then
+            -c "import clipllm02, PySide6; from PySide6.QtWebEngineCore import QWebEngineUrlRequestInterceptor" >/dev/null 2>&1; then
         echo "clipllm02: 导入自检失败，请运行 clipllm02-doctor 查看详情" >&2
     fi
 fi
@@ -168,6 +186,6 @@ EOF
 chmod 755 "${PKGROOT}/DEBIAN/postinst"
 
 mkdir -p dist
-OUT="dist/${APP}_${VERSION}_amd64.deb"
+OUT="dist/${APP}_${VERSION}_${ARCH}.deb"
 dpkg-deb --build --root-owner-group "$PKGROOT" "$OUT"
 echo "产出：$OUT"

@@ -71,13 +71,13 @@ BREAKS = [
         "expect": "test_key_box_is_editable_and_persisted_with_new_hint",
     },
     {
-        "name": "CP6 decision key env fallback removed",
+        "name": "CP6 decision key env fallback absent (manual only)",
         "file": VISION,
-        "old": "    return value or agnes_api_key()",
-        "new": f"    return value  # {MARKER}",
+        "old": '    return str(decision.get("decision_model_key") or "").strip()',
+        "new": (f'    return agnes_api_key()  # {MARKER}'),
         "marker": MARKER,
         "gate": "tests/test_ticket35_decision_key.py",
-        "expect": "test_empty_decision_key_falls_back_to_env",
+        "expect": "test_empty_decision_key_stays_empty_no_env_fallback",
     },
     {
         "name": "CP7 app.py ledger after-hash broken",

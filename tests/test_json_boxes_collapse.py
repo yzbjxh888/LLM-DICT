@@ -188,6 +188,16 @@ CHANGE_LEDGER = {
                 "060366538a6413481af51b095b5b804d17f6e8986eaa74448c26f25fe45cc61c",
             "after":  # 票 35 改后实测
                 "b6ba09732dfe2773f45c31ce6ae76bf25529dd27c7f4ead93b66a63b5d38d739",
+        }, {
+            "ticket": "cleanup-20261211",
+            "reason": (
+                "技术债清理：识别后下拉删除「自动判断文本类别后继续」选项，"
+                "只保留「直接呈现/指定模板」两项；删除对应的 auto 提示文案"
+            ),
+            "before":  # 票 35 链尾
+                "b6ba09732dfe2773f45c31ce6ae76bf25529dd27c7f4ead93b66a63b5d38d739",
+            "after":  # 实测
+                "34d44bb0da7156474b6405caf74625ad618ac2d47df46ce59c62fe865af8169c",
         }],
     },
     "src/clipllm02/settings.py": {
@@ -455,6 +465,16 @@ CHANGE_LEDGER = {
                 "8aef79a40b4c3b97b070ceea5c8db492767a7e450170e860aa060298f7c233d0",
             "after":  # 改后实测（链尾）
                 "c6c33f9ecf67ec235c8556e3da37384f96cce7a367c499cf8ab02ceadf2ee7d2",
+        }, {
+            "ticket": "cleanup-20261211",
+            "reason": (
+                "技术债清理：apply_env_model_fallback 不再读 AGNES 环境变量，"
+                "主模型留空就留空（本地预览），只认设置页手填值"
+            ),
+            "before":
+                "c6c33f9ecf67ec235c8556e3da37384f96cce7a367c499cf8ab02ceadf2ee7d2",
+            "after":  # 实测链尾
+                "d129dc12e0e342bda1b083e438026a2487f3ef44f299ea06a32c2cf39074afe4",
         }],
     },
 }

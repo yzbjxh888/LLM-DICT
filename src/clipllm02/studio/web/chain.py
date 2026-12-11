@@ -665,7 +665,6 @@ class WebChain:
         # HTML 请求路径仍用启动时的旧配置——改了像没改。
         self._rebuild_gateway()
         self._notify_settings_saved()
-        self.events.append({"type": "settings_saved"})
         if self._shell is not None:
             self._shell.feed({"page": "settings", "status": "saved"})
         return fresh

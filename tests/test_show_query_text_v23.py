@@ -132,10 +132,13 @@ class TestQueryBoxDisplay(unittest.TestCase):
         self.assertNotIn(LEAK, json.dumps(bodies[0], ensure_ascii=False))
 
     def settings_for_vision(self):
-        # vision_profile 以 main_model_config 优先、desktop_* 兜底；make_app 把它们清空了。
+        # vision_profile 的 URL/model 以 main_model_config 优先、desktop_* 兜底；
+        # Key 只认 decision_model_config.decision_model_key（手填，不读环境变量）。
         self.app.settings.data["desktop_api_url"] = "http://x/v1"
         self.app.settings.data["desktop_api_key"] = "k"
         self.app.settings.data["desktop_model"] = "m"
+        self.app.settings.data.setdefault("decision_model_config", {})[
+            "decision_model_key"] = "placeholder-key"
 
     def test_display_text_does_not_emit_new_query(self):
         self._text_query(PRIOR)
