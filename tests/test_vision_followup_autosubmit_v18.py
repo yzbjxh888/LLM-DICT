@@ -1,14 +1,10 @@
-"""Ticket 34 gate tests (v18): auto_submit decided by each way's followup_route.
+"""两项规格守卫（原 ticket 34 v18）：auto_submit 由每条方式的 followup_route 决定。
 
-RED first. Expected behavior is hand-derived from
-.factory/00-decisions/CHANGE-vision-followup-autosubmit-v18.md section 四:
-  concrete template -> auto_submit=True (pin that template)
-  followup "auto"   -> auto_submit=True (auto classify)
-  followup ""       -> auto_submit=False (show first judgment, user picks)
-Legacy payload without the followup field + image.ocr still defaults to "auto".
-
-Baseline 817 passed: factory image.auto_continue is False, so the old code
-submits nothing even for a pinned "LaTeX 公式" template — that is the bug.
+2026-12-11 规格收敛：下拉从三项变两项，"auto 自动判类"废弃，image.ocr
+出厂默认指定 LaTeX 公式模板。行为契约（hand-derived）：
+  concrete template -> auto_submit=True（钉住该模板）
+  followup ""       -> auto_submit=False（出初判让用户选 / 直接呈现）
+  老载荷无 followup 字段 + image.ocr -> 兼容默认 LaTeX 公式模板
 
 No Qt window, no network, no real config: lightweight stand-ins drive the real
 StudioApp._on_vision_done method and capture process_text kwargs.
@@ -41,32 +37,24 @@ def drive(followup, *, intent_id="image.ocr", include_followup=True,
 
 
 class TestAutoSubmitByFollowup(unittest.TestCase):
-    def test_concrete_template_submits_even_with_global_switch_off(self):
-        # Hand-derived: factory default switch is off; the bug is that it wins.
-        self.assertFalse((load_defaults().get("image") or {}).get(
-            "auto_continue"), "fixture must reproduce the reported bug")
+    def test_concrete_template_submits_and_pins_route(self):
         seen = drive("LaTeX 公式")
         self.assertTrue(seen.get("auto_submit"), seen)
         self.assertEqual(seen.get("force_route"), "LaTeX 公式", seen)
         self.assertEqual(seen.get("source"), "vision", seen)
         self.assertTrue(seen.get("force_dedup_bypass"), seen)
 
-    def test_auto_followup_submits_without_pinned_route(self):
-        seen = drive("auto")
-        self.assertTrue(seen.get("auto_submit"), seen)
-        self.assertEqual(seen.get("force_route", ""), "", seen)
-
     def test_empty_followup_waits_for_user_choice(self):
-        # Regression guard: green at RED; counter-proved before closing.
+        # 直接呈现：process_text never called: no second request
         seen = drive("", intent_id="image.explain")
         self.assertFalse(seen.get("auto_submit"), seen)
-        self.assertFalse(seen, seen)  # process_text never called: no second request
+        self.assertFalse(seen, seen)
 
-    def test_legacy_payload_defaults_to_auto_and_submits(self):
-        # Old payload has no followup field; image.ocr compat default is "auto".
+    def test_legacy_payload_defaults_to_latex_template_and_submits(self):
+        # 老载荷没有 followup 字段：image.ocr 兼容默认改为 LaTeX 公式模板。
         seen = drive(None, include_followup=False)
         self.assertTrue(seen.get("auto_submit"), seen)
-        self.assertEqual(seen.get("force_route", ""), "", seen)
+        self.assertEqual(seen.get("force_route"), "LaTeX 公式", seen)
 
 
 if __name__ == "__main__":

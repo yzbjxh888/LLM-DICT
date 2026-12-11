@@ -363,7 +363,10 @@ def update_item(data: dict, kind: str, item_id: str, payload: dict) -> dict:
         try:
             from ...cards import edit_category
             return edit_category(data, ident, name, description)
-        except Exception:
+        except ValueError:
+            # edit_category 的校验失败是 CardValidationError（ValueError 子类）：
+            # 沿用「不改数据」的既有行为。真正的配置损坏（KeyError/TypeError 等）
+            # 不再被吞，交给 chain.py 的具名错误处理显示原因，排查不再零线索。
             return data
     if not label and kind != "rule":
         return data

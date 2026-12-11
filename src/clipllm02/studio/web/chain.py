@@ -161,6 +161,19 @@ def _angle_cards(current: str, intents: list[dict], input_kind: str) -> list[dic
             for i in selected]
 
 
+def _view_menu_id(vid: str | None) -> str:
+    """other_views 条目的 id → 初判页可点击意图 id。
+
+    带前缀才能让 settings.intent() 现场构造 view 意图；裸 id 会在
+    submit_intent 阶段落「未知意图」。主分支（from_other_view）与 fallback
+    分支统一走这里，避免两处各造一次、以后再漏前缀。
+    """
+    vid = str(vid or "").strip()
+    if not vid:
+        return ""
+    return vid if vid.startswith("view.") else f"view.{vid}"
+
+
 def build_detect_payload(raw_text: str, *, input_kind: str = "text",
                          settings=None, suggestion=None, menu=None,
                          category_id: str | None = None) -> dict:
@@ -188,7 +201,7 @@ def build_detect_payload(raw_text: str, *, input_kind: str = "text",
                     "enabled": bool(o.enabled)}
                    for o in (getattr(menu, "recommended", ()) or ())
                    if getattr(o, "enabled", True)]
-    others = [{"id": str(getattr(o.intent, "id", "")),
+    others = [{"id": _view_menu_id(getattr(o.intent, "id", "")),
                "label": str(getattr(o.intent, "label", "")),
                "enabled": bool(o.enabled)}
               for o in (getattr(menu, "others", ()) or ())
@@ -211,7 +224,8 @@ def build_detect_payload(raw_text: str, *, input_kind: str = "text",
         "composer_placeholder": "描述你想怎么解释...",
         "menu": {
             "recommended": recommended or _tiles(input_kind),
-            "others": others or [{"id": v.get("id"), "label": v.get("label")}
+            "others": others or [{"id": _view_menu_id(v.get("id")),
+                                  "label": v.get("label")}
                                  for v in views],
         },
         "zones": zones,
@@ -332,6 +346,9 @@ class WebChain:
         self._bridge = None
         # 票 A-4：加号新会话的路由上下文提供者，由 StudioApp 注入（可调用对象）。
         self.new_tab_context_provider: object = None
+        # 设置页保存成功后由 StudioApp 注入的回调：让 app 侧 settings/gateway
+        # 与已打开标签的判定/菜单按新配置重算（否则改了类别仍按旧类别判）。
+        self.on_settings_saved: object = None
         # 票 35：gateway 由 StudioApp 注入；旁路探针不传，保持 0 网络。
         self.gateway = gateway
         # 票 37：必须在界面线程构造，Signal 才会把回填排队回界面线程。
@@ -647,10 +664,22 @@ class WebChain:
         # 票 46：模型配置（端点/Key/模型名）保存后必须重建网关，否则
         # HTML 请求路径仍用启动时的旧配置——改了像没改。
         self._rebuild_gateway()
+        self._notify_settings_saved()
         self.events.append({"type": "settings_saved"})
         if self._shell is not None:
             self._shell.feed({"page": "settings", "status": "saved"})
         return fresh
+
+    def _notify_settings_saved(self) -> None:
+        """两条保存路径统一回调 StudioApp：让判定/菜单按新配置重算。
+
+        WebShell 保存只更新 chain 自己的 settings/gateway；app 侧 self.settings
+        和已打开标签的判定仍是启动时的旧配置。回调由 StudioApp 注入（缺省为空，
+        旁路探针不受影响）。传 data dict 给 reload_settings 复用现成逻辑。
+        """
+        cb = getattr(self, "on_settings_saved", None)
+        if callable(cb):
+            cb(getattr(self.settings, "data", {}) or {})
 
     def _rebuild_gateway(self) -> None:
         """设置落盘后按新配置重建网关，让端点/Key/模型名立即生效。
@@ -784,6 +813,7 @@ class WebChain:
             self.settings_draft = {}
         self.events.append({"type": "settings_item", "action": label})
         self._refresh_settings_page()
+        self._notify_settings_saved()
         return self.settings
 
     def _on_decision_json(self, json_text: str) -> None:
@@ -1048,13 +1078,13 @@ class WebChain:
         return None
 
     def _pinned_followup_intent(self, followup: str) -> str:
-        """followup_route 指向的下游文本模板 → 该模板第一条可用查询方式 id。
+        """followup_route 指向的下游模板 → 该模板第一条可用查询方式 id。
 
         与原生 app.py:641 _pinned_intent 同语义；配置层离线实现，不依赖 app.py
-        （冻结、且 WebShell 不创建它）。``auto`` 与空串都返回空串：auto 交给
-        识别文字自身的分类，空串表示这条方式本就不续跑。
+        （冻结、且 WebShell 不创建它）。空串表示这条方式本就不续跑；auto 已
+        废弃（老配置由 migrate_vision_routes 迁到具体模板），这里不特判。
         """
-        if not followup or followup == "auto":
+        if not followup:
             return ""
         data = getattr(self.settings, "data", {}) or {}
         routes = data.get("routes") or {}
@@ -1067,75 +1097,102 @@ class WebChain:
         candidates.sort(key=lambda i: int(i.get("order") or 0))
         return str(candidates[0].get("id") or "")
 
-    def _start_vision_two_stage(self, intent_id: str, followup: str,
-                                content: str, meta: dict):
-        """图片识别两步组装（方案二）：识别 → 按 followup 模板组装。
+    def _start_followup_two_stage(self, intent_id: str, followup: str,
+                                  content: str, meta: dict, *, image_mode: bool):
+        """「指定模板」两段式（图片和文本通用）：第一段结果 → 按模板组装二次查询。
 
-        第一步用图片方式的 prompt_override 让主模型多模态识别成文字（带图、
-        不带输出契约）；第二步把识别文字作为 content，按 followup 目标模板的
-        输出契约重新组装（不带图）。两步都在同一个工作线程顺序执行，最后复用
-        _dispatcher.finished → _deliver 回填，UI 不卡、无线程嵌套。
+        第一段随输入类型分流：
+          - 图片模式：用图片方式的 prompt_override 让主模型多模态识别成文字（带图、
+            不带输出契约）——这是 OCR「提取文字与公式」的识别步骤。
+          - 文本模式：用本查询方式自己的提示词正常查一次，拿到第一段结果。
+
+        第二段完全相同：把第一段结果当 content，按 followup 目标模板的输出契约
+        组装（不带图）再请求一次；``box["intent_id"]`` 指向目标方式，_deliver
+        据此按第二次查询的模板渲染，所以页面显示的是二次查询的结果。
+
+        ``followup_route=""``（直接呈现）不进这里，走单次查询原样显示。
+        两步都在同一工作线程顺序执行，复用 _dispatcher.finished → _deliver，
+        UI 不卡、无线程嵌套。
         """
         gw = self.gateway
         if gw is None or not gw.config.enabled:
             self.events.append({"type": "vision_two_stage_skipped",
                                 "reason": "no_gateway"})
             return {"path": "preview"}
-        get = getattr(self.settings, "get", lambda *_a, **_k: False)
-        follow_image = bool(get("desktop_followup_image", True)) if callable(get) else True
-        image = self._chart_image if follow_image else None
-        vision_prompt = str(meta.get("prompt_override") or "").strip() \
-            or "识别图片中的文字与公式，公式用 LaTeX 表示，只返回识别结果。"
+        image = None
+        if image_mode:
+            get = getattr(self.settings, "get", lambda *_a, **_k: False)
+            follow_image = bool(get("desktop_followup_image", True)) \
+                if callable(get) else True
+            image = self._chart_image if follow_image else None
         pinned = self._pinned_followup_intent(followup)
         # 票 A-3：主线程捕获发起会话 id，回填时定向；worker 线程不写会话状态。
         origin_session = (getattr(self._shell, "current_session_id", None)
                           if self._shell is not None else None)
 
         def work():
-            box = {"template_id": None, "intent_id": pinned or intent_id,
+            target_intent = pinned or intent_id
+            box = {"template_id": None, "intent_id": target_intent,
                    "composed": None, "content": content, "followup": False,
                    "question": content, "render_route": "", "history": (),
                    "session_id": origin_session}
             try:
-                # 第一步：图片 → 识别文字（主模型多模态，复用同一 gateway）
-                first = gw.explain(vision_prompt, content, image=image)
-                recognized = str(getattr(first, "raw", "") or "").strip()
-                if not first.ok or not recognized:
+                # 第一段：图片→识别文字 / 文本→本方式查询结果
+                if image_mode:
+                    first_prompt = str(meta.get("prompt_override") or "").strip() \
+                        or "识别图片中的文字与公式，公式用 LaTeX 表示，只返回识别结果。"
+                    first = gw.explain(first_prompt, content, image=image)
+                else:
+                    first_composed = build_request_prompt(
+                        self._selection(intent_id, content), self.settings,
+                        content=content)
+                    first = gw.explain(first_composed.prompt, content)
+                first_text = str(getattr(first, "raw", "") or "").strip()
+                if not first.ok or not first_text:
                     box["error"] = (str(getattr(first, "error", "") or "")
-                                    or "图片识别没有返回文字")
+                                    or ("图片识别没有返回文字" if image_mode
+                                        else "第一次查询没有返回内容"))
                     self._dispatcher.finished.emit(box)
                     return
-                # 第二步：识别文字 → 按目标模板组装（不带图）
-                second_intent = pinned or intent_id
+                # 第二段：第一段结果 → 按目标模板组装（不带图）
                 composed = build_request_prompt(
-                    self._selection(second_intent, recognized), self.settings,
-                    content=recognized)
-                box["intent_id"] = second_intent
+                    self._selection(target_intent, first_text), self.settings,
+                    content=first_text)
                 box["composed"] = composed
-                box["content"] = recognized
+                box["content"] = first_text
                 # 票 A-3：system 随 box 回主线程写，工作线程不直接改会话状态。
                 box["chat_system"] = composed.prompt
-                box["result"] = gw.explain(composed.prompt, recognized)
+                box["result"] = gw.explain(composed.prompt, first_text)
             except BaseException as exc:
                 box["error"] = exc
             self._dispatcher.finished.emit(box)
 
         threading.Thread(target=work, daemon=True).start()
         self.events.append({"type": "vision_two_stage", "intent_id": intent_id,
-                            "followup": followup, "pinned": pinned})
+                            "followup": followup, "pinned": pinned,
+                            "image_mode": image_mode})
         return {"path": "pending", "two_stage": True}
+
+    def _start_vision_two_stage(self, intent_id: str, followup: str,
+                                content: str, meta: dict):
+        """图片识别两步组装的兼容入口（保留方法名与调用点）。"""
+        return self._start_followup_two_stage(
+            intent_id, followup, content, meta, image_mode=True)
 
     def submit_intent(self, intent_id: str, *, content: str = ""):
         content = content or self.last_content
-        # 图片方式配了 followup_route（具体模板或 auto）→ 两步组装；
-        # 空 followup（直接呈现）与纯文本查询保持原样，不倒退。
-        if self.last_input_kind == "image_screenshot":
-            meta = self._vision_intent_meta(intent_id)
-            if meta is not None:
-                followup = str(meta.get("followup_route") or "")
-                if followup and self._chart_image:
-                    return self._start_vision_two_stage(
-                        intent_id, followup, content, meta)
+        # 「指定模板」两段式：本方式配了 followup_route 就先查一次、再把结果
+        # 按目标模板组装二次查询，页面显示第二次结果（图片和文本都生效）。
+        # followup 为空（直接呈现）保持单次查询原样；生图方式优先走自己的
+        # 两段生图链路，不被这里接管。
+        meta = self._vision_intent_meta(intent_id)
+        followup = str((meta or {}).get("followup_route") or "")
+        if followup and self._render_target_for_intent(intent_id) is None:
+            if self.last_input_kind == "image_screenshot" and self._chart_image:
+                return self._start_vision_two_stage(
+                    intent_id, followup, content, meta or {})
+            return self._start_followup_two_stage(
+                intent_id, followup, content, meta or {}, image_mode=False)
         target = self._render_target_for_intent(intent_id)
         if target is not None:
             route, fixed_id, source = target

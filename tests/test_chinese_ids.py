@@ -70,10 +70,12 @@ class TestChineseIdsInDefaults(unittest.TestCase):
 class TestChineseIdsAtRuntime(unittest.TestCase):
     def test_systemone_accepts_chinese_returned_id(self):
         settings = load_defaults()
+        sec = settings.data.setdefault("decision_model_config", {})
+        sec["main_model_api_url"] = "https://user-filled.example.invalid/v1/systemone"
+        sec["main_model_key"] = "FILLED"
         reply = _Reply({"answers": {"category": {
             "choice": "英语单词", "probabilities": {"英语单词": 0.9}}}})
-        with patch.dict(os.environ, {"AGNES_API_KEY": "ENV_KEY"}), \
-                patch.object(gmod.urllib.request, "urlopen", return_value=reply) as up:
+        with patch.object(gmod.urllib.request, "urlopen", return_value=reply) as up:
             out = gmod.request_route(settings, state="construct",
                                      route_registry=settings.route_registry())
         payload = json.loads(up.call_args.args[0].data)

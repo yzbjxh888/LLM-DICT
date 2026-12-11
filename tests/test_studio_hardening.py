@@ -2176,10 +2176,15 @@ class TestFollowupImageAttached(unittest.TestCase):
                 return False
 
         def fake_urlopen(request, timeout=0):
-            bodies.append(json.loads(request.data.decode("utf-8")))
-            if http_400 and len(bodies) == 1:
-                raise urllib.error.HTTPError(request.full_url, 400, "bad",
-                                             {}, io.BytesIO(b""))
+            body = json.loads(request.data.decode("utf-8"))
+            bodies.append(body)
+            if http_400:
+                # 模拟"模型拒绝图片输入"：只要请求还带图就继续 400，
+                # 直到网关走完两级降级（先去 thinking 保图、再去图）。
+                last = body["messages"][-1]["content"]
+                if isinstance(last, list):
+                    raise urllib.error.HTTPError(request.full_url, 400, "bad",
+                                                 {}, io.BytesIO(b""))
             return _Resp({"choices": [{"message": {"content": "ok"}}]})
 
         client = Gateway(GatewayConfig(api_url="http://x/v1", api_key="k",
@@ -2200,8 +2205,12 @@ class TestFollowupImageAttached(unittest.TestCase):
     def test_falls_back_to_text_when_model_rejects_image(self):
         result, bodies = self._run((b"png-bytes", "image/png"), http_400=True)
         self.assertTrue(result.ok)
-        self.assertEqual(len(bodies), 2)                       # 重发了一次
-        self.assertIsInstance(bodies[1]["messages"][-1]["content"], str)
+        # 两级降级：第1次带 thinking 带图被拒 → 第2次去 thinking 保图仍被拒
+        # → 第3次去图，纯文本重发成功。顺序反了会把图丢掉却把 thinking 加回。
+        self.assertEqual(len(bodies), 3)
+        self.assertNotIn("thinking", bodies[1])                  # 先去 thinking
+        self.assertIsInstance(bodies[1]["messages"][-1]["content"], list)  # 图还在
+        self.assertIsInstance(bodies[2]["messages"][-1]["content"], str)   # 最终纯文本
 
 
 class TestFollowupImageDecision(unittest.TestCase):
@@ -2408,8 +2417,8 @@ class TestVisionAutoContinue(unittest.TestCase):
         self.assertFalse(is_vision_intent(intent, self.app.settings.routes))
         self.assertEqual(intent.primary_route, "LaTeX 公式")
 
-    def test_auto_followup_goes_straight_to_result(self):
-        """v18：followup='auto' → 自动判类+请求，一次点击走完（不再等第二次点击）。"""
+    def test_specified_template_goes_straight_to_result(self):
+        """两项规格：followup='LaTeX 公式' → 钉模板+请求，一次点击走完。"""
         from types import SimpleNamespace
         from clipllm02.modality import MemoryAssetStore
 
@@ -2421,7 +2430,7 @@ class TestVisionAutoContinue(unittest.TestCase):
         tab = self.app.window.current_tab()
         result = SimpleNamespace(ok=True, text=r"\(E = mc^2\)")
         self.app._on_vision_done(
-            (tab, result, "image.ocr", "提取图片中的文字", "auto"))
+            (tab, result, "image.ocr", "提取图片中的文字", "LaTeX 公式"))
         self.assertEqual(tab.stack.currentIndex(), 1)      # 结果层，已自动续跑
         self.assertIsNotNone(tab.last_selection)            # 已替用户选好下游方式
 
@@ -2449,8 +2458,8 @@ class TestVisionAutoContinue(unittest.TestCase):
         self.assertIsNone(self.app._pinned_intent("图片识别"))
         self.assertIsNone(self.app._pinned_intent("no_such_route"))
 
-    def test_vision_done_auto_submits_with_auto_followup(self):
-        """v18：老载荷无 followup 字段 → 兼容默认 auto → 自动续跑。"""
+    def test_vision_done_legacy_payload_pins_latex_template(self):
+        """老载荷无 followup 字段 → 兼容默认 LaTeX 公式模板（auto 已废弃）。"""
         from types import SimpleNamespace
 
         env = InputEnvelope.for_text("x", source="vision")
@@ -2460,21 +2469,11 @@ class TestVisionAutoContinue(unittest.TestCase):
         result = SimpleNamespace(ok=True, text=r"\(E = mc^2\)")
         self.app._on_vision_done((tab, result, "image.ocr", "提取图片中的文字"))
         self.assertTrue(seen.get("auto_submit"), seen)
-        self.assertEqual(seen.get("force_route", ""), "", seen)
+        self.assertEqual(seen.get("force_route"), "LaTeX 公式", seen)
         self.assertEqual(seen.get("source"), "vision", seen)
 
-    def test_vision_auto_does_not_pin_latex(self):
-        from types import SimpleNamespace
-
-        env = InputEnvelope.for_text("x", source="vision")
-        tab = SimpleNamespace(env=env, request_generation=0)
-        seen: dict = {}
-        self.app.process_text = lambda text, **kw: seen.update(kw, text=text)
-        result = SimpleNamespace(ok=True, text="这是一段中文实验记录，没有公式。")
-        self.app._on_vision_done(
-            (tab, result, "image.ocr", "提取图片中的文字", "auto"))
-        self.assertEqual(seen.get("force_route"), "")
-        self.assertEqual(seen.get("source"), "vision")
+    # test_vision_auto_does_not_pin_latex 已删：auto 判类语义 2026-12-11 废弃，
+    # 老载荷现在钉 LaTeX 公式模板；两项规格由 test_followup_twooption_two_stage 守卫。
 
 
 class TestFactoryCounts(unittest.TestCase):

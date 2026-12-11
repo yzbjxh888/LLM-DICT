@@ -545,6 +545,16 @@ body[data-page="result"] #app {
   padding-bottom: 24px;
 }
 body[data-page="result"] #app > h1 { margin-bottom: 22px; }
+/* 结果页顶栏（标签）+ 搜索框成组吸顶：与底部追问框同款 sticky。
+   两者包在 #top-sticky 里一次吸顶，避免各写 top:0 互相重叠；不透明背景
+   防止结果内容滚动时从底下透上来。z-index 高于追问条(10)、低于缩放手柄(9999)。 */
+body[data-page="result"] #top-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+}
+body[data-page="result"] #top-sticky > #topbar { margin-top: 0; }
 #result-fields { width: 100%; max-width: 850px; margin: 0 auto; }
 #result-fields:empty, #render-host:empty, #fixed-render:empty, #followup-thread:empty { display: none; }
 #result-fields .card {

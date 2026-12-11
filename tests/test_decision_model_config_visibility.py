@@ -24,6 +24,7 @@ from clipllm02.studio.settings_dialog import SettingsDialog  # noqa: E402
 CONFIGURED_URL = "https://decision23.example.invalid/custom/systemone"
 CONFIGURED_MODEL = "ticket23-configured-decision-model"
 ENV_KEY = "TICKET23_ENV_KEY"
+FILLED_KEY = "TICKET23_FILLED_KEY_LITERAL"
 FORBIDDEN_KEY = "TICKET23_MUST_NOT_BE_PERSISTED"
 CATEGORIES = {"英语单词": "英语单词，单个词", "通用解析": "兜底"}
 
@@ -56,7 +57,12 @@ def _reply():
 
 
 def _with_configured_decision(settings):
+    # 网关 DecisionConfig 读 main_model_*；build_systemone_request 读
+    # decision_model_*。两套都填上，覆盖所有读取路径。
     section = settings.data.setdefault("decision_model_config", {})
+    section["main_model_api_url"] = CONFIGURED_URL
+    section["main_model_name"] = CONFIGURED_MODEL
+    section["main_model_key"] = FILLED_KEY
     section["decision_model_api_url"] = CONFIGURED_URL
     section["decision_model_name"] = CONFIGURED_MODEL
     return settings
@@ -83,18 +89,19 @@ class TestSystemOneRequestOverrides(unittest.TestCase):
                          "model 必须被配置覆盖，而不是写死 SYSTEMONE_MODEL")
 
 
-    def test_client_posts_to_configured_url_with_env_key(self):
+    def test_client_posts_to_configured_url_with_filled_key(self):
         settings = _with_configured_decision(load_defaults())
-        with patch.dict(os.environ, {"AGNES_API_KEY": ENV_KEY}), \
-                patch.object(gmod.urllib.request, "urlopen",
-                             return_value=_reply()) as up:
+        with patch.object(gmod.urllib.request, "urlopen",
+                          return_value=_reply()) as up:
             out = gmod.request_route(settings, state="NaCl",
                                      route_registry=settings.route_registry())
         up.assert_called_once()
         req = up.call_args.args[0]
         self.assertEqual(req.full_url, CONFIGURED_URL,
                          "SystemOne 请求必须发往用户配置的 URL")
-        self.assertEqual(req.get_header("Authorization"), f"Bearer {ENV_KEY}")
+        expect = "Bearer " + FILLED_KEY
+        self.assertEqual(req.get_header("Authorization"), expect,
+                         "决策 Key 必须来自用户手填配置，不读环境变量")
         self.assertEqual(json.loads(req.data)["model"], CONFIGURED_MODEL)
         self.assertEqual(json.loads(out)["selected_route_id"], "英语单词")
 
@@ -126,6 +133,7 @@ class TestDecisionDialogEndToEnd(_TempConfigHome):
         self.dlg = SettingsDialog(load_defaults())
         self.dlg._edits["decision_model_api_url"].setText(CONFIGURED_URL)
         self.dlg._edits["decision_model_name"].setText(CONFIGURED_MODEL)
+        self.dlg._edits["decision_model_key"].setText(FILLED_KEY)
 
         ok = self.dlg.findChild(QDialogButtonBox).button(QDialogButtonBox.Ok)
         ok.click()  # 真实信号/槽 → _apply → save_config
@@ -144,9 +152,8 @@ class TestDecisionDialogEndToEnd(_TempConfigHome):
         finally:
             reboot.close()
 
-        with patch.dict(os.environ, {"AGNES_API_KEY": ENV_KEY}), \
-                patch.object(gmod.urllib.request, "urlopen",
-                             return_value=_reply()) as up:
+        with patch.object(gmod.urllib.request, "urlopen",
+                          return_value=_reply()) as up:
             gmod.request_route(restarted, state="NaCl",
                                route_registry=restarted.route_registry())
         req = up.call_args.args[0]

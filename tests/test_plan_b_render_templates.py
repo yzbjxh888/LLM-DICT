@@ -170,8 +170,8 @@ class TestEditableRenderRoutes(unittest.TestCase):
         self.assertEqual(render_opts, ["", *GENERIC_RENDER_ROUTES])
         follow_options = by_name["intent_followup_combo"]["options"]
         follow_opts = [o["value"] for o in follow_options]
-        self.assertIn("", follow_opts)
-        self.assertIn("auto", follow_opts)
+        self.assertIn("", follow_opts)              # 直接呈现
+        self.assertNotIn("auto", follow_opts)       # 自动判类已废弃（两项规格）
         for route_id in GENERIC_RENDER_ROUTES:
             self.assertIn(route_id, follow_opts)
         text_opts = [o["value"] for o in follow_options
@@ -441,8 +441,9 @@ class TestPlanBQrcDom(unittest.TestCase):
         self.assertTrue(state["url"].startswith("qrc:/pages/settings.html"))
         self.assertEqual(state["tag"], "SELECT")
         self.assertEqual(state["options"], ["", "gen.static", "gen.interactive"])
-        for value in ("", "auto", "gen.static", "gen.interactive"):
+        for value in ("", "gen.static", "gen.interactive"):
             self.assertIn(value, state["follow"])
+        self.assertNotIn("auto", state["follow"])   # 自动判类已废弃（两项规格）
         self.assertTrue(state["text"])
         self.assertEqual(state["fixed"], "0")
 

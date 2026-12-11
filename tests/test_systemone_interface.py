@@ -92,46 +92,51 @@ class TestResponseDecoding(unittest.TestCase):
 
 
 class TestKeyAndSingleNetworkPoint(unittest.TestCase):
+    """铁律（2026-12-11）：决策 Key/端点只认手填配置，不读环境变量。"""
+    FILLED = "USER_FILLED_KEY_LITERAL"
+    URL = "https://user-filled.example.invalid/v1/systemone"
+
     def setUp(self):
         self.settings = load_defaults()
+        sec = self.settings.data.setdefault("decision_model_config", {})
+        sec["main_model_api_url"] = self.URL
+        sec["main_model_name"] = "agnes-sys1-1.0"
+        sec["main_model_key"] = self.FILLED
 
-    def _call(self, **env):
-        with patch.dict(os.environ, {"AGNES_API_KEY": "ENV_KEY_LITERAL", **env}), \
-                patch.object(gmod.urllib.request, "urlopen",
-                             return_value=_Reply(_systemone_reply(
-                                 "英语单词", {"英语单词": 0.9}))) as up:
+    def _call(self):
+        with patch.object(gmod.urllib.request, "urlopen",
+                          return_value=_Reply(_systemone_reply(
+                              "英语单词", {"英语单词": 0.9}))) as up:
             out = gmod.request_route(self.settings, state="NaCl",
                                      route_registry=self.settings.route_registry())
         return out, up.call_args.args[0]
 
-    def test_default_endpoint_model_and_choice_payload(self):
+    def test_configured_endpoint_model_and_choice_payload(self):
         out, req = self._call()
-        self.assertEqual(req.full_url, "https://apihub.agnes-ai.com/v1/systemone")
+        self.assertEqual(req.full_url, self.URL)
         payload = json.loads(req.data)
         self.assertEqual(payload["model"], "agnes-sys1-1.0")
         self.assertEqual(payload["state"], "NaCl")
         self.assertEqual(payload["questions"]["category"]["type"], "choice")
         self.assertEqual(json.loads(out)["selected_route_id"], "英语单词")
 
-    def test_key_comes_from_env_not_engineering_config(self):
-        self.settings.data["decision_model_config"]["main_model_key"] = "CONFIG_KEY_IGNORED"
+    def test_key_comes_from_filled_config_not_env(self):
         out, req = self._call()
-        self.assertEqual(req.get_header("Authorization"), "Bearer ENV_KEY_LITERAL")
+        expect = "Bearer " + self.FILLED
+        self.assertEqual(req.get_header("Authorization"), expect)
         self.assertEqual(self.settings.decision_model_config["main_model_key"],
-                         "CONFIG_KEY_IGNORED", "must not mutate settings")
+                         self.FILLED, "must not mutate settings")
 
     def test_failure_never_leaks_key(self):
-        with patch.dict(os.environ, {"AGNES_API_KEY": "ENV_KEY_LITERAL"}), \
-                patch.object(gmod.urllib.request, "urlopen", side_effect=OSError("boom")):
+        with patch.object(gmod.urllib.request, "urlopen", side_effect=OSError("boom")):
             out = gmod.request_route(self.settings, state="NaCl",
                                      route_registry=self.settings.route_registry())
         self.assertEqual(out, "")
-        self.assertNotIn("ENV_KEY_LITERAL", out)
+        self.assertNotIn(self.FILLED, out)
 
     def test_missing_key_makes_no_request(self):
-        with patch.dict(os.environ, {}, clear=True), \
-                patch.object(gmod.Path, "home", return_value=gmod.Path("/nonexistent")), \
-                patch.object(gmod.urllib.request, "urlopen") as up:
+        self.settings.data["decision_model_config"]["main_model_key"] = ""
+        with patch.object(gmod.urllib.request, "urlopen") as up:
             out = gmod.request_route(self.settings, state="NaCl",
                                      route_registry=self.settings.route_registry())
         self.assertEqual(out, "")

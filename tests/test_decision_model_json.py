@@ -123,9 +123,11 @@ class TestBIsSingleSource(unittest.TestCase):
     def test_request_criteria_comes_from_settings_b(self):
         settings = load_defaults()
         settings.data["decision_model_categories"] = dict(B_CUSTOM)
-        with patch.dict(os.environ, {"AGNES_API_KEY": "ENV_KEY"}), \
-                patch.object(gmod.urllib.request, "urlopen",
-                             return_value=_Reply(_reply("英语单词"))) as up:
+        sec = settings.data.setdefault("decision_model_config", {})
+        sec["main_model_api_url"] = "https://user-filled.example.invalid/v1/systemone"
+        sec["main_model_key"] = "FILLED"
+        with patch.object(gmod.urllib.request, "urlopen",
+                          return_value=_Reply(_reply("英语单词"))) as up:
             gmod.request_route(settings, state="NaCl",
                                route_registry=("英语单词", "通用解析"))
         payload = json.loads(up.call_args.args[0].data)

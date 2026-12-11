@@ -713,13 +713,15 @@ def migrate_vision_routes(data: dict[str, Any],
                 item["primary_route"] = vision_route
         if is_vision_intent(item, routes):
             item["use_legacy_template"] = False
-            if not str(item.get("followup_route") or "").strip():
-                # 「提取图片中的文字」必回流；没有输出契约的图片方式（提示词
-                # 留空，靠模板兜底）产出的也是自由文本，同样回流到文本链路，
-                # 否则只能把一段文字塞进 JSON 渲染器。
-                if item.get("id") == "image.ocr" \
-                        or not str(item.get("prompt_override") or "").strip():
-                    item["followup_route"] = "auto"
+            # 老配置里残留的 "auto"（自动判类）已废弃：改为出厂指定的
+            # LaTeX 公式模板，让截图公式走确定性的二次查询，不再自动判类
+            # 串到别的查询方式子项。只在仍是 auto 时迁移，尊重用户显式选择。
+            if str(item.get("followup_route") or "").strip() == "auto":
+                factory_ocr = next(
+                    (i for i in (factory.get("intents") or [])
+                     if isinstance(i, dict) and i.get("id") == "image.ocr"), {})
+                item["followup_route"] = str(
+                    factory_ocr.get("followup_route") or "LaTeX 公式")
     for old_route in OLD_VISION_ROUTES:
         routes.pop(old_route, None)
     route_prompts = data.get("route_prompts")
@@ -1523,7 +1525,7 @@ def validate(settings: Settings, *, defaults: Settings | None = None) -> list[Va
                if isinstance(i, dict)]
     for item in intents:
         followup = str(item.get("followup_route") or "")
-        if not followup or followup == "auto":
+        if not followup:
             continue
         field = f"intents.{item.get('id')}.followup_route"
         pack = settings.routes.get(followup)

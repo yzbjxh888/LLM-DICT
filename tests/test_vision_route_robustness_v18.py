@@ -5,10 +5,8 @@ RED first. Hand-derived from CHANGE-vision-followup-autosubmit-v18.md section �
   - the three existing conflict mechanisms ①②③ are NOT to be changed:
     ① validate: followup target must exist, be enabled, and not be a vision template
     ② the followup dropdown auto-lists every eligible text template
-    ③ a new image way with no explicit template is backfilled to "auto"
-
-The first gate is the new behavior (RED at baseline); the other three are
-regression guards (green at RED, each counter-proved before closing).
+2026-12-11 两项规格：auto 自动判类废弃，③ 改为「新图片方式留空 = 直接呈现」。
+① 校验目标模板必须存在/启用/非图片模板、② 下拉列出所有可用文本模板仍不变。
 """
 import os
 import unittest
@@ -92,8 +90,8 @@ class TestConflictMechanismsUntouched(unittest.TestCase):
                 self.assertTrue(any("followup_route" in e.field for e in errors),
                                 bad)
 
-    def test_new_image_way_without_template_is_backfilled_to_auto(self):
-        # ③ settings.py:456-462
+    def test_new_image_way_without_template_stays_direct_show(self):
+        # 两项规格：新图片方式留空 = 直接呈现，不再回填 auto 自动判类。
         data = load_defaults().as_dict()
         extra = dict(next(i for i in data["intents"] if i["id"] == "image.ocr"))
         extra.update({"id": "image.future2", "label": "FUTURE 图片方式2",
@@ -101,8 +99,7 @@ class TestConflictMechanismsUntouched(unittest.TestCase):
                       "followup_route": ""})
         data["intents"] = list(data["intents"]) + [extra]
         settings = settings_from_data(data)
-        self.assertEqual(settings.intent("image.future2").followup_route,
-                         "auto")
+        self.assertEqual(settings.intent("image.future2").followup_route, "")
 
     def test_followup_dropdown_lists_new_template(self):
         # ② settings_dialog.py:642-656

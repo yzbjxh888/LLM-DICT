@@ -1,7 +1,8 @@
 """Ticket 34 end-to-end gates (v18): real offscreen app, no network.
 
 ① pinned LaTeX template -> one-click auto submit and LaTeX-templated request
-② "auto" -> auto classify; "" -> first judgment only
+② 老载荷无 followup 默认钉 LaTeX 模板；"" -> 直接呈现，无二次请求
+   （auto 自动判类 2026-12-11 废弃）
 ④ settings dialog has no global switch (already gated in the removal file)
 
 Uses the project's own make_app() (all API URLs blanked -> local preview only),
@@ -73,19 +74,20 @@ class TestOneClickEndToEnd(unittest.TestCase):
         self.assertIn(LATEX_MARKER, composed.prompt)
         self.assertEqual(tab.stack.currentIndex(), 1)  # result page, no 2nd click
 
-    def test_2_auto_followup_submits_and_empty_waits(self):
-        tab_auto, seen_auto = self._deliver("auto")
-        self.assertIn("intent_id", seen_auto, seen_auto)
-        auto_intent = self.app.settings.intent(seen_auto["intent_id"])
-        self.assertIsNotNone(auto_intent)
-        assert auto_intent is not None
-        self.assertEqual(auto_intent.domains, ())
-        self.assertNotEqual(auto_intent.primary_route, "图片识别")
-        self.assertEqual(tab_auto.stack.currentIndex(), 1)
+    def test_2_legacy_default_pins_latex_and_empty_waits(self):
+        # 两项规格（2026-12-11）：老载荷无 followup 字段默认钉 LaTeX 模板；
+        # auto 自动判类已废弃，不再有对应选项。
+        seen = {}
+        self.app.process_text = lambda text, **kw: seen.update(kw, text=text)
+        tab = self.app.window.current_tab()
+        self.app._on_vision_done((tab, SimpleNamespace(ok=True, text=OCR_TEXT),
+                                  "image.ocr", "提取图片中的文字"))
+        self.assertTrue(seen.get("auto_submit"), seen)
+        self.assertEqual(seen.get("force_route"), "LaTeX 公式", seen)
 
         tab_empty, seen_empty = self._deliver("")
-        self.assertEqual(seen_empty, {}, seen_empty)  # no auto request
-        self.assertEqual(tab_empty.stack.currentIndex(), 1)  # direct-show branch
+        self.assertEqual(seen_empty, {}, seen_empty)  # 直接呈现：无二次请求
+        self.assertEqual(tab_empty.stack.currentIndex(), 1)
 
 
 if __name__ == "__main__":

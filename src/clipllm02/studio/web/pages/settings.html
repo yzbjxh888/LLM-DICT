@@ -233,6 +233,8 @@
       if (kind === 'intent') {
         fillIntentForm(itemId);
         showIntentEditor(anchorCard, itemId);
+      } else if (kind === 'view') {
+        fillViewForm(itemId);
       }
     }
 
@@ -935,6 +937,28 @@
         });
         var enabled = section.querySelector('[data-name="intent_enabled"]');
         if (enabled) { enabled.checked = item.enabled !== false; }
+      });
+    }
+
+    // 票 45 补齐：点「其他视角」卡片 -> 从返回值槽取完整条目回填
+    // 名称/说明/提示词三个控件。与 fillIntentForm 同构，走同一个
+    // getSettingItem 槽（已支持 kind='view'），避免再次出现半接线。
+    function fillViewForm(viewId) {
+      window.callSlotResult('getSettingItem', ['view', viewId]).then(function (txt) {
+        var item = null;
+        try { item = JSON.parse(txt || '{}'); } catch (e) { item = null; }
+        if (!item || !item.id) { return; }
+        var section = document.querySelector('.settings-page[data-page="其他视角"]');
+        if (!section) { return; }
+        var map = {
+          'other_label_edit': item.label || '',
+          'other_hint_edit': item.hint || '',
+          'other_prompt_edit': item.prompt || ''
+        };
+        Object.keys(map).forEach(function (name) {
+          var el = section.querySelector('[data-name="' + name + '"]');
+          if (el) { el.value = map[name]; }
+        });
       });
     }
 

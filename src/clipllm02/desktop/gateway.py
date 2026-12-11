@@ -116,7 +116,7 @@ class GatewayConfig:
 
 @dataclass(frozen=True)
 class DecisionConfig:
-    """决策模型配置：URL/model 可配置，Key 永远只来自 AGNES_API_KEY。"""
+    """决策模型配置：URL/model/Key 只认设置页手填，不读环境变量。"""
     api_url: str = ""
     api_key: str = ""
     model: str = ""
@@ -135,7 +135,9 @@ class DecisionConfig:
         return cls(
             api_url=str(cfg.get("decision_model_api_url")
                         or cfg.get("main_model_api_url") or ""),
-            api_key=str(cfg.get("main_model_key") or ""),
+            # api_key 两字段都是用户手填：Web 写 main_model_*, 原生写 decision_model_*
+            api_key=str(cfg.get("main_model_key")
+                        or cfg.get("decision_model_key") or ""),
             model=str(cfg.get("decision_model_name")
                       or cfg.get("main_model_name") or ""),
             timeout=int(cfg.get("timeout") or 15),
@@ -308,7 +310,8 @@ class Gateway:
                 image: tuple[bytes, str] | None = None,
                 cancel: threading.Event | None = None,
                 json_schema: dict | None = None,
-                _retry_without_schema: bool = False) -> GatewayResult:
+                _retry_without_schema: bool = False,
+                _retry_without_thinking: bool = False) -> GatewayResult:
         """``history`` 是追问时的多轮上下文：``[{role, content}, ...]``。
 
         追问沿用上一轮的 system（输出契约已换成自由作答规则），并把
@@ -317,6 +320,9 @@ class Gateway:
 
         ``json_schema`` 非空时随请求发送 response_format，并在返回后按同一份
         schema 校验；服务商不支持该参数（400）时自动去掉它重发一次。
+        请求默认携带 ``thinking: {"type": "disabled"}`` 禁用推理模型的思考
+        通道（否则 hy4-flash 类模型会把 max_tokens 全烧在 reasoning 导致
+        content 为空）；服务商不认该字段（400）时自动去掉重发。
         """
         if not self.config.enabled:
             return GatewayResult(html="", ok=False, error="未配置模型")
@@ -344,6 +350,11 @@ class Gateway:
             "temperature": self.config.temperature,
             "max_tokens": self.config.max_tokens,
         }
+        # 推理模型（hy4-flash 等）会把 max_tokens 全烧在 reasoning_content，
+        # content 留空导致"模型返回内容为空"。显式禁用思考让输出走正常通道；
+        # 服务商若不认这个字段（400）会自动去掉重发一次，见下方 HTTP 分支。
+        if not _retry_without_thinking:
+            payload["thinking"] = {"type": "disabled"}
         if json_schema is not None and not _retry_without_schema:
             payload["response_format"] = {
                 "type": "json_schema",
@@ -392,18 +403,36 @@ class Gateway:
                         raw=cleaned)
             return GatewayResult(html=render_response(cleaned), ok=True, raw=cleaned)
         except urllib.error.HTTPError as exc:
+            detail = _http_error_detail(exc)  # 只读一次，下面复用
+            low = detail.lower()
+            # 错误明确指向 response_format 时交给下面的 schema 分支处理，
+            # 免得为一次本就不由 thinking 引起的 400 多绕一圈、破坏既有契约。
+            schema_issue = any(k in low for k in
+                               ("response_format", "json_schema", "schema"))
+            if (exc.code == 400 and not _retry_without_thinking
+                    and not schema_issue):
+                # 服务商不认 thinking 参数：去掉它重发一次（换模型时的兜底）。
+                # 带图请求同样先去掉 thinking、保留图片重发；若仍 400，再交给
+                # 下方图片降级分支去掉图。顺序反了会把图丢掉却把 thinking 加回
+                # 来，模型只看到"识别图片"一句文字，误报"未检测到图片"。
+                return self.explain(prompt, content, history=history,
+                                    image=image, cancel=cancel,
+                                    json_schema=json_schema,
+                                    _retry_without_schema=_retry_without_schema,
+                                    _retry_without_thinking=True)
             if (json_schema is not None and not _retry_without_schema
                     and exc.code == 400):
                 # 服务商不支持 response_format：去掉它重发一次，别让整次查询失败。
                 return self.explain(prompt, content, history=history,
                                     image=image, cancel=cancel,
                                     json_schema=json_schema,
+                                    _retry_without_thinking=_retry_without_thinking,
                                     _retry_without_schema=True)
             if image is not None and exc.code in (400, 404, 415, 422):
                 # 文本模型不支持图片输入：去掉图重发一次，别让追问直接失败
                 return self.explain(prompt, content, history=history,
-                                    cancel=cancel)
-            detail = _http_error_detail(exc)
+                                    cancel=cancel,
+                                    _retry_without_thinking=_retry_without_thinking)
             return GatewayResult(html="", ok=False,
                                  error=f"HTTP {exc.code} {exc.reason}"
                                        + (f"：{detail}" if detail else ""))
@@ -540,11 +569,16 @@ def decode_systemone_classify(data) -> str | None:
 
 
 def classify_with_systemone(state: str, categories, *, instructions=None,
-                            api_url=None, model=None, timeout=15,
+                            api_url=None, api_key=None, model=None, timeout=15,
                             cancel=None, settings=None) -> str | None:
-    """唯一的 SystemOne 联网实现；失败返回 None，不隐式回退本地分类器。"""
-    key = agnes_api_key()
-    if not key:
+    """唯一的 SystemOne 联网实现；失败返回 None，不隐式回退本地分类器。
+
+    Key 与端点只认调用方从设置页手填配置传入的值：既不读环境变量，也不回退
+    任何内置 Key / 默认端点。缺任一项就不发请求。
+    """
+    key = str(api_key or "").strip()
+    url = str(api_url or "").strip()
+    if not key or not url:
         return None
     if cancel is not None and cancel.is_set():
         return None
@@ -553,7 +587,7 @@ def classify_with_systemone(state: str, categories, *, instructions=None,
                                       settings=settings)
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(
-        api_url or decision_model_api_url(settings) or SYSTEMONE_API_URL,
+        url,
         data=body,
         headers={"Authorization": f"Bearer {key}",
                  "Content-Type": "application/json"},
@@ -572,14 +606,16 @@ def request_route(settings, *, state: str, route_registry, cancel=None) -> str:
 
     ADR-010 反转 ADR-009：categories/criteria 来自「拦截」页的 B，而非路由清单。
     ``route_registry`` 仅为兼容既有调用方保留，不再作为候选类别来源；返回的 id
-    必须命中 B 才被接受。无 Key / 请求失败时返回空串，绝不隐式回退本地分类器。
+    必须命中 B 才被接受。URL / Key / model 只从设置页手填配置读取，缺任一项就不
+    发请求、返回空串，绝不读环境变量、绝不隐式回退本地分类器。
     """
     b = settings.get("decision_model_categories") or {}
     config = DecisionConfig.from_settings(settings)
     categories = systemone_categories(b)
     selected = classify_with_systemone(
         state, categories,
-        api_url=config.api_url or None, model=config.model or None,
+        api_url=config.api_url or None, api_key=config.api_key or None,
+        model=config.model or None,
         settings=settings, cancel=cancel)
     if not selected or selected not in categories:
         return ""

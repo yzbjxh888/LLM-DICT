@@ -17,6 +17,9 @@
       <span class="resize-edge corner-sw" data-resize-edge="bottom-left"></span>
       <span class="resize-edge corner-se" data-resize-edge="bottom-right"></span>
     </div>
+    <!-- 结果页顶栏（标签）与搜索框成组吸顶：和底部追问框同款 sticky，
+         整组包一层，滚到任意位置都留在窗口顶部。 -->
+    <div id="top-sticky">
     <header id="topbar">
       <span id="drag-handle" title="拖动窗口" aria-label="拖动窗口"></span>
       <div id="tabstrip" aria-label="标签"></div>
@@ -44,6 +47,7 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>
       </button>
     </div>
+    </div><!-- /#top-sticky -->
     <section id="result-fields" data-fields="object/code/html/render_html"></section>
     <div id="render-host" data-page-layer="page"></div>
     <div id="fixed-render"></div>

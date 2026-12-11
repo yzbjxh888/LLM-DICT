@@ -396,6 +396,9 @@ class StudioApp(QObject):
         # 票 A-4：加号已在 WebChain._wire_bridge 统一接线（所有会话含会话0），
         # 这里只注入路由上下文，绝不再单独 connect（否则会话0双触发、开两个标签）。
         self.web_chain.new_tab_context_provider = self._new_tab_context
+        # 设置页保存成功后回调 app：让已打开标签的判定/菜单按新配置重算。
+        # WebShell 保存只更新 chain 自己的 settings，app 侧仍是启动配置。
+        self.web_chain.on_settings_saved = self._on_web_settings_saved
         self.window.window_hidden.connect(self._on_window_hidden)
         self._raise_webshell()
 
@@ -1338,9 +1341,10 @@ class StudioApp(QObject):
         has_followup = len(payload) > 4
         followup = str(payload[4] or "") if has_followup else ""
         if not has_followup and intent_id == "image.ocr":
-            # 只有「老载荷根本没有这个字段」时才走兼容默认；
-            # 用户显式把某条方式设成「直接展示」不能被改回去。
-            followup = "auto"
+            # 只有「老载荷根本没有这个字段」时才走兼容默认；用户显式把某条
+            # 方式设成「直接展示」不能被改回去。auto 自动判类已废弃，老载荷
+            # 默认跟随出厂规格：指定 LaTeX 公式模板做确定性二次查询。
+            followup = "LaTeX 公式"
         if not result.ok:
             self._notice("图片识别失败", result.error, tab=tab)
             return
@@ -1365,15 +1369,16 @@ class StudioApp(QObject):
             self._record_chat(tab, text)
             self.state.stats["requests"] += 1
             return
-        # v18：续跑由本条图片方式的「识别后」下拉决定，不再读全局开关：
-        # 指定具体模板 / auto → 自动组装+请求；空 → 出初判让用户选。
-        # 对未来新增的图片方式同样生效（只要 followup_route 有值）。
+        # v18：续跑由本条方式的「识别后」下拉决定，不再读全局开关：
+        # 指定具体模板 → auto_submit=True（钉住该模板）；空 → 出初判让用户选。
+        # auto 自动判类已废弃，老配置由 migrate_vision_routes 迁到具体模板。
+        # 对未来新增的方式同样生效（只要 followup_route 有值）。
         auto_submit = bool(followup)
         self.window.query_edit.setText(text[:200])
         self.process_text(
             text, source="vision", force_dedup_bypass=True,
             auto_submit=auto_submit, notify_block=True,
-            force_route="" if followup == "auto" else followup)
+            force_route=followup)
 
     def _notice(self, title: str, message: str, tab=None) -> None:
         notice_html = render_notice(
@@ -1403,6 +1408,15 @@ class StudioApp(QObject):
             or self.window.query_edit.text().strip()
         if text:
             self.on_search(provider_id, text)
+
+    def _on_web_settings_saved(self, data: dict) -> None:
+        """Web 设置页保存后的回调：就地重算判定/菜单，无需重启软件。
+
+        复用 reload_settings 的现成逻辑（刷新 settings/gateway/dismiss 键 +
+        重算每个已打开标签的 preflight/suggest/menu）。这样在设置页删/加决策
+        类别后，下一次复制当场按新类别判，而不是继续用启动时的旧类别。
+        """
+        self.reload_settings(data)
 
     def reload_settings(self, data: dict) -> None:
         try:

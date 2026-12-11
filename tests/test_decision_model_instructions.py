@@ -43,10 +43,12 @@ class _Reply:
 
 
 def _send(settings, state="construct"):
-    with patch.dict(os.environ, {"AGNES_API_KEY": "ENV_KEY"}), \
-            patch.object(gmod.urllib.request, "urlopen",
-                         return_value=_Reply({"answers": {"category": {
-                             "choice": "英语单词", "probabilities": {"英语单词": 0.9}}}})) as up:
+    sec = settings.data.setdefault("decision_model_config", {})
+    sec["main_model_api_url"] = "https://user-filled.example.invalid/v1/systemone"
+    sec["main_model_key"] = "FILLED"
+    with patch.object(gmod.urllib.request, "urlopen",
+                      return_value=_Reply({"answers": {"category": {
+                          "choice": "英语单词", "probabilities": {"英语单词": 0.9}}}})) as up:
         gmod.request_route(settings, state=state,
                            route_registry=settings.route_registry())
     return json.loads(up.call_args.args[0].data)

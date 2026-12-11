@@ -1,12 +1,14 @@
 """WebShell 图片链路两步组装（方案二）：识别 → 按 followup 模板组装。
 
 背景：WebShell 的 submit_intent 对图片 intent 只做一次带图请求，从不读
-followup_route；用户在"识别后"下拉选的具体模板 / auto 全被忽略，截图
-公式只返回识别结果、直接呈现。原生 app.py 的 _on_vision_done 有这两步，
-WebShell 缺。
+followup_route；用户在"识别后"下拉选的具体模板全被忽略，截图公式只返回
+识别结果、直接呈现。原生 app.py 的 _on_vision_done 有这两步，WebShell 缺。
 
 方案二：第一步识别也复用主模型多模态（gw.explain 带 image），不引入
 独立的 recognize()/视觉模型；第二步把识别文字按 followup 目标模板组装。
+
+2026-12-11：下拉收敛两项，auto 自动判类废弃；老配置 auto 由迁移转成
+LaTeX 公式模板。指定模板的两步主守卫见 test_followup_twooption_two_stage.py。
 
 RED first：当前代码一次请求、不读 followup_route，下面断言会失败。
 全程假网关、0 网络、0 真图片内容。
@@ -122,15 +124,9 @@ class TestVisionTwoStageWebShell(unittest.TestCase):
         pump(chain)
         self.assertEqual(len(gw.calls), 1, gw.calls)
 
-    def test_auto_followup_runs_two_calls(self):
-        """followup=auto 也走两步（第一步识别固定，第二步自动判类组装）。"""
-        chain, gw = make_chain([
-            GatewayResult(html="", ok=True, raw=RECOGNIZED),
-            GatewayResult(html="", ok=True, raw=FINAL_JSON),
-        ], followup="auto")
-        chain.submit_intent("image.ocr", content="x")
-        pump(chain)
-        self.assertEqual(len(gw.calls), 2, gw.calls)
+    # auto 自动判类已废弃（2026-12-11 两项规格）：老配置里的 auto 由
+    # migrate_vision_routes 迁到 LaTeX 公式模板；下拉与运行时都不再认 auto。
+    # 指定模板的两步行为由 test_followup_twooption_two_stage.py 守卫。
 
 
 if __name__ == "__main__":

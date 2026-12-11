@@ -231,24 +231,34 @@ class TestImageRouteIntegrity(unittest.TestCase):
 
 
 class TestFollowupRouting(unittest.TestCase):
-    """图片方式识别完之后怎么继续：直出结果 / 自动判类 / 指定文本模板。"""
+    """两项规格（2026-12-11）：直接呈现 / 指定模板；auto 自动判类已废弃。"""
 
-    def test_ocr_follows_up_automatically(self):
+    def test_ocr_defaults_to_latex_template(self):
         settings = load_defaults()
-        self.assertEqual(settings.intent("image.ocr").followup_route, "auto")
+        self.assertEqual(settings.intent("image.ocr").followup_route,
+                         "LaTeX 公式")
         for intent_id in ("image.table", "image.explain", "image.annotate"):
             self.assertEqual(settings.intent(intent_id).followup_route, "",
                              intent_id)
 
-    def test_legacy_custom_image_intent_gets_auto_followup(self):
-        """没有输出契约的自定义图片方式，识别结果是自由文本，必须回流。"""
+    def test_legacy_auto_migrates_to_latex_template(self):
+        """老配置里残留的 auto 迁移成 LaTeX 公式模板，不再自动判类。"""
+        base = load_defaults().as_dict()
+        ocr = next(i for i in base["intents"] if i["id"] == "image.ocr")
+        ocr["followup_route"] = "auto"
+        settings = load_settings(base)
+        self.assertEqual(settings.intent("image.ocr").followup_route,
+                         "LaTeX 公式")
+
+    def test_custom_image_intent_empty_stays_direct_show(self):
+        """自定义图片方式留空 = 直接呈现（用户显式选择，不再回填 auto）。"""
         base = load_defaults().as_dict()
         extra = dict(next(i for i in base["intents"] if i["id"] == "image.ocr"))
         extra.update({"id": "custom.1", "label": "公式识别", "custom": True,
                       "prompt_override": "", "followup_route": ""})
         base["intents"] = list(base["intents"]) + [extra]
         settings = load_settings(base)
-        self.assertEqual(settings.intent("custom.1").followup_route, "auto")
+        self.assertEqual(settings.intent("custom.1").followup_route, "")
 
 
 class TestVisionClassification(unittest.TestCase):

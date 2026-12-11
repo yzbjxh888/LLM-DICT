@@ -185,8 +185,7 @@ COMBO_OPTIONS: dict[str, list] = {
         {"value": "annotate", "label": "标注"},
     ],
     "intent_followup_combo": [
-        {"value": "", "label": "直接展示识别结果"},
-        {"value": "auto", "label": "自动判断文本类别后继续"},
+        {"value": "", "label": "直接呈现结果"},
         "@text_routes",
         "@render_templates",
     ],

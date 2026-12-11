@@ -267,6 +267,17 @@ CHANGE_LEDGER = {
                 "6b6176005a9fcb173dbd29f3eea13f965f1d0c695af8036c6982beb2e2fbf2d1",
             "after":
                 "b5ec8fa1595b3844f102c88bed84e8c86e704d2b68baad8f645167d70516ad93",
+        }, {
+            "ticket": "followup-two-option",
+            "reason": (
+                "识别后/查询后下拉收敛两项：auto 自动判类废弃，image.ocr 出厂"
+                "默认指定 LaTeX 公式模板；迁移把残留 auto 转成 LaTeX 模板，"
+                "校验不再放行 auto"
+            ),
+            "before":
+                "b5ec8fa1595b3844f102c88bed84e8c86e704d2b68baad8f645167d70516ad93",
+            "after":  # 两项改造改后实测（链尾）
+                "3e83382c9143b86f4962aececec6830aff93dbb66e300053bffa14d0869bc8aa",
         }],
     },
     "src/clipllm02/studio/app.py": {
@@ -423,6 +434,27 @@ CHANGE_LEDGER = {
                 "1e66b8dfe34719dd24aed31379b992bdc8c1309ee72d123f0e38671ce3a74b5c",
             "after":  # 改后实测
                 "29b07b267a95ff179586cd47ab2938019eaf1e5ce618c23f97da271a7dd9dd6d",
+        }, {
+            "ticket": "followup-two-option",
+            "reason": (
+                "原生图片识别回载路径同步两项规格：老载荷兼容默认从 auto 改为"
+                "指定 LaTeX 公式模板；force_route 去掉 auto 特判，直接钉具体模板"
+            ),
+            "before":
+                "29b07b267a95ff179586cd47ab2938019eaf1e5ce618c23f97da271a7dd9dd6d",
+            "after":  # 两项改造改后实测（链尾）
+                "8aef79a40b4c3b97b070ceea5c8db492767a7e450170e860aa060298f7c233d0",
+        }, {
+            "ticket": "settings-reload-on-save",
+            "reason": (
+                "Web 设置页保存后就地重算判定：chain 两条保存路径统一回调 "
+                "StudioApp.reload_settings（原 settings_saved 事件无人消费），"
+                "删/加决策类别当场生效，无需退出软件重启"
+            ),
+            "before":
+                "8aef79a40b4c3b97b070ceea5c8db492767a7e450170e860aa060298f7c233d0",
+            "after":  # 改后实测（链尾）
+                "c6c33f9ecf67ec235c8556e3da37384f96cce7a367c499cf8ab02ceadf2ee7d2",
         }],
     },
 }

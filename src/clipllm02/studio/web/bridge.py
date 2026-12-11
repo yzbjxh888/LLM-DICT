@@ -233,6 +233,14 @@ class PageBridge(QObject):
                 if isinstance(pack, dict):
                     found = dict(pack)
                     found["id"] = ident
+        elif kind == "view":
+            # 「其他视角」条目：设置页点卡片后回填 名称/说明/提示词。
+            # 存的是裸 id（如 origin），不做 view. 前缀转换。
+            views = (data.get("other_views") or {}).get("items") or []
+            for view in views:
+                if isinstance(view, dict) and str(view.get("id")) == ident:
+                    found = dict(view)
+                    break
         return json.dumps(found or {}, ensure_ascii=False)
 
     @Slot(str, result=str)
